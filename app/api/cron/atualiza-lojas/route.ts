@@ -97,9 +97,10 @@ function diasDesdeUltima(ultimaAtualizacao: string | null): number {
 
 function precisaAtualizar(cron: LojaCron): boolean {
   const dias = diasDesdeUltima(cron.ultimaAtualizacao);
-  if (cron.frequencia === 'diario') return dias >= 1;
-  if (cron.frequencia === '2dias') return dias >= 2;
-  if (cron.frequencia === 'semanal') return dias >= 7;
+  const folga = 2 / 24; // 2 horas: o cron roda ~3h e a loja termina ~3h30; sem folga, a "diária" pulava um dia
+  if (cron.frequencia === 'diario') return dias >= 1 - folga;
+  if (cron.frequencia === '2dias') return dias >= 2 - folga;
+  if (cron.frequencia === 'semanal') return dias >= 7 - folga;
   return false;
 }
 
@@ -119,6 +120,7 @@ async function scrapeLojaLomadee(loja: LojaLomadee, limite = 20): Promise<any[]>
 
     const params = new URLSearchParams({ url: loja.url, limit: String(limite) });
     if (orgId) params.set('orgId', orgId);
+    if (loja.moedaUSD) params.set('moedaUSD', 'true'); // converte dólar para real, igual à tela de busca
     const res = await fetch(`${BASE_URL}/api/scrape?${params}`);
     const json = await res.json();
     return json.data || [];
@@ -130,6 +132,7 @@ async function scrapeLojaLomadee(loja: LojaLomadee, limite = 20): Promise<any[]>
 async function scrapeLojaAwin(loja: LojaAwin, limite = 20): Promise<any[]> {
   try {
     const params = new URLSearchParams({ url: loja.url, limit: String(limite), orgId: loja.anuncianteId });
+    if (loja.moedaUSD) params.set('moedaUSD', 'true'); // converte dólar para real, igual à tela de busca
     const res = await fetch(`${BASE_URL}/api/scrape?${params}`);
     const json = await res.json();
     return json.data || [];
