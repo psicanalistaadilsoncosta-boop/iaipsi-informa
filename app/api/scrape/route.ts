@@ -42,8 +42,8 @@ export async function GET(request: NextRequest) {
       link: isAwin && p.link
         ? `https://www.awin1.com/cread.php?awinmid=${organizationId}&awinaffid=${awinAffid}&ued=${encodeURIComponent(p.link)}`
         : p.link,
-      preco: p.preco,
-      precoOriginal: p.precoOriginal,
+      preco: typeof p.preco === 'number' ? Math.round(p.preco * 100) / 100 : p.preco,
+      precoOriginal: typeof p.precoOriginal === 'number' ? Math.round(p.precoOriginal * 100) / 100 : p.precoOriginal,
       moedaOriginal: moedaUSD ? 'USD' : p.moedaOriginal,
       cotacaoUsada: moedaUSD ? (p.cotacaoUsada || cotacao) : p.cotacaoUsada,
     }));

@@ -33,12 +33,23 @@ const precoDe = (p: any) => {
   return por && de && de > por ? de : null;
 };
 
+// Loja em dólar: variação pequena (até 3%) no "por" e no "de" vem só do câmbio, não da loja
+const LIMITE_CAMBIO = 0.03;
+const emDolar = (p: any) => p?.moedaOriginal === 'USD' || p?.moedaUSD === true;
+const perto = (a: number | null, b: number | null) =>
+  a === b || (!!a && !!b && Math.abs(b / a - 1) <= LIMITE_CAMBIO);
+function soCambio(antigo: any, p: any) {
+  if (!emDolar(p) && !emDolar(antigo)) return false;
+  return perto(centavos(antigo?.preco), centavos(p?.preco)) && perto(precoDe(antigo), precoDe(p));
+}
+
 // Marca no próprio produto (KV) quando o preço caiu de verdade: "por" menor e "de" igual.
 // O site mostra o selo "📉 Caiu o preço" sem consultar o Neon. Se o preço subir, a marca sai.
 export function marcarQueda(antigo: any, p: any): any {
   const antes = centavos(antigo?.preco);
   const agora = centavos(p?.preco);
   if (!antigo || !antes || !agora || !p) return p;
+  if (soCambio(antigo, p)) return p; // só o câmbio mexeu: não é queda
   if (agora < antes && precoDe(antigo) === precoDe(p)) {
     return { ...p, caiuDe: antes, caiuEm: new Date().toISOString() };
   }
@@ -59,7 +70,7 @@ export function mudancasDePreco(antigos: any[], novos: any[]): Linha[] {
     const antes = centavos(antigo?.preco);
     let tipo: Linha['tipo'] | null = null;
     if (!antigo || !antes) tipo = 'novo';
-    else if (antes !== preco || precoDe(antigo) !== precoDe(p)) tipo = 'mudou';
+    else if ((antes !== preco || precoDe(antigo) !== precoDe(p)) && !soCambio(antigo, p)) tipo = 'mudou';
     if (!tipo) return;
     linhas.push({
       produto_id: String(p.id),
