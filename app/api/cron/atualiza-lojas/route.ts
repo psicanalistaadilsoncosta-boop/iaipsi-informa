@@ -333,6 +333,8 @@ export async function GET(req: NextRequest) {
       // 4. Grava esta loja agora. Se o tempo acabou no meio, não remove os antigos
       //    (a loja fica incompleta) e ela é refeita no próximo dia.
       if (interrompida) paraRemover.clear();
+      // serviço de links fora (ex.: 502): só tira os antigos se pelo menos metade dos novos ganhou link
+      if (novos.length + paraAtualizar.size < Math.ceil(limite / 2)) paraRemover.clear();
       await gravarLoja(paraRemover, paraAtualizar, novos);
       feitas++;
 
