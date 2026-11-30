@@ -36,6 +36,7 @@ export const metadata: Metadata = {
     other: {
       'mitgo-verification': '184e98de-443a-47c6-8afa-e3317f0c1980',
       'lomadee': '2324685',
+      'p:domain_verify': '81475f01e5ee4d7a18c350960c9f7eb1',
     },
   },
 };
