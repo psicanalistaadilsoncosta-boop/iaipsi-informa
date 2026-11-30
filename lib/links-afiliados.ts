@@ -1,7 +1,8 @@
 // lib/links-afiliados.ts
 // Domínios de afiliado aceitos em links de produto (envio por e-mail e /ir).
 export const HOSTS_AFILIADOS = [
-  'lmdee.link', 'lomadee.com', 'lomadee.com.br',   // Lomadee
+  'lmdee.link', 'oferta.vc', 'compre.vc',          // Lomadee (encurtador e deep link)
+  'lomadee.com', 'lomadee.com.br',                 // Lomadee
   'awin1.com',                   // Awin
   'apretailer.com.br',           // Actionpay
   'linksynergy.com',             // Rakuten

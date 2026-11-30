@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { kv } from '@/lib/kv';
 import { linkAfiliadoOk } from '@/lib/links-afiliados';
 import { consertarLink } from '@/lib/consertar-link';
+import { encurtarLomadee } from '@/lib/lomadee';
 
 // Remove parâmetros de rastreio de terceiros do endereço do produto (utm_, f=, gclid...)
 function limparUrl(url: string): string {
@@ -42,7 +43,6 @@ async function linkActionpay(oferta: string, url: string): Promise<{ link: strin
   return { link: null, erro: `Oferta Actionpay ${oferta} sem deeplink: cole o código dela em actionpay:deeplinks no Upstash` };
 }
 
-const API_KEY = process.env.LOMADEE_API_KEY || '';
 const AWIN_AFFID = process.env.AWIN_PUBLISHER_ID || '3093907';
 const RAKUTEN_LINK_ID = process.env.RAKUTEN_LINK_ID || '';
 
@@ -54,7 +54,7 @@ const AWIN_ADVERTISERS: Record<string, string> = {
 
 export async function POST(req: NextRequest) {
   try {
-    const { url: urlRecebida, organizationId } = await req.json();
+    const { url: urlRecebida, organizationId, origem } = await req.json();
     // endereço que abre errado (ex.: secure.fossil.com.br/.../p) já sai certo antes de virar link de afiliado
     const url = consertarLink(String(urlRecebida || ''));
 
@@ -92,30 +92,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ shortUrl: r.link, semDeeplink: !!r.semDeeplink });
     }
 
-    // Caso contrário usa Lomadee
-        const res = await fetch('https://api-beta.lomadee.com.br/affiliate/shortener/url', {
-      method: 'POST',
-      signal: AbortSignal.timeout(10000),
-      headers: {
-        'x-api-key': API_KEY,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        organizationId,
-        type: 'Custom',
-        url,
-      }),
-    });
-
-    const data = await res.json();
-        const shortUrl = data?.[0]?.shortUrls?.[0] || null;
+    // Caso contrário usa Lomadee: deep link montado aqui (oferta.vc), sem chamar a API
+    const shortUrl = await encurtarLomadee(String(organizationId || ''), url, String(origem || 'pin'));
 
     // Sem link de afiliado: avisa com erro, para ninguém gravar o link sem comissão
     if (!shortUrl) {
-      return NextResponse.json({ shortUrl: null, error: 'Lomadee não gerou o link de afiliado', raw: data }, { status: 502 });
+      return NextResponse.json({ shortUrl: null, error: 'Loja da Lomadee não identificada (sem o código da loja): link de afiliado não gerado' }, { status: 502 });
     }
 
-    return NextResponse.json({ shortUrl, raw: data });
+    return NextResponse.json({ shortUrl });
   } catch (e) {
     return NextResponse.json({ error: String(e) }, { status: 500 });
   }

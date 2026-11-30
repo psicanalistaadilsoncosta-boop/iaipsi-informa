@@ -1,7 +1,16 @@
-// lib/lomadee.ts — link curto de afiliado da Lomadee, um por produto (mesmo pedido que a Curadoria faz ao pinar).
-// Só roda no servidor. Usa a variável LOMADEE_API_KEY.
+// lib/lomadee.ts — link de afiliado da Lomadee, um por produto.
+// Desde 30/11/2026 usa o DEEP LINK da Lomadee (https://docs.lomadee.com.br/api-reference/redirect/deep-link):
+//   https://oferta.vc/deep/<canal>?url=<página do produto>&mdasc=<origem>
+// O link é montado aqui mesmo, sem chamar a API: não há limite de pedidos nem 502,
+// e o domínio oferta.vc não tem o aviso do Norton que o encurtador lmdee.link recebeu.
+// O canal e o domínio podem ser trocados nas variáveis LOMADEE_CANAL e LOMADEE_DOMINIO.
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Canal "Com A Lupa" no painel da Lomadee (pelo ID: continua valendo se o nome do canal mudar)
+const CANAL = process.env.LOMADEE_CANAL || '58eb6c3e-01d7-4cf7-831a-c067824b4e2c';
+// lmdee.link, oferta.vc e compre.vc aceitam o mesmo endereço
+const DOMINIO = process.env.LOMADEE_DOMINIO || 'oferta.vc';
 
 // No campo de deeplink da tela de importar: "lomadee:<ID da loja>" (ou só o ID) = loja da Lomadee
 export function orgLomadee(valor: string): string {
@@ -11,44 +20,26 @@ export function orgLomadee(valor: string): string {
   return UUID.test(v) ? v : '';
 }
 
-export async function encurtarLomadee(organizationId: string, url: string): Promise<string | null> {
-  const chave = process.env.LOMADEE_API_KEY;
-  if (!chave) throw new Error('Falta a variável LOMADEE_API_KEY.');
-  const r = await fetch('https://api-beta.lomadee.com.br/affiliate/shortener/url', {
-    method: 'POST',
-    signal: AbortSignal.timeout(10000),
-    headers: { 'x-api-key': chave, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ organizationId, type: 'Custom', url }),
-  });
-  const d = await r.json().catch(() => null);
-  return d?.[0]?.shortUrls?.[0] || null;
+// Monta o deep link. Sem o código da loja (organizationId) não monta: produto de loja que a
+// Lomadee não reconhece continua sendo "recusado", como antes.
+// subId (mdasc) marca de onde veio o link: pin, cron, importador... e volta no relatório de vendas.
+export async function encurtarLomadee(organizationId: string, url: string, subId = 'importador'): Promise<string | null> {
+  if (!organizationId) return null;
+  let destino: URL;
+  try { destino = new URL(String(url || '').trim()); } catch { return null; }
+  if (destino.protocol !== 'https:' && destino.protocol !== 'http:') return null;
+  const params = new URLSearchParams({ url: destino.toString() });
+  if (subId) params.set('mdasc', subId.slice(0, 40));
+  return `https://${DOMINIO}/deep/${CANAL}?${params.toString()}`;
 }
 
-const espera = (ms: number) => new Promise(r => setTimeout(r, ms));
-
-// Vários de uma vez, sem atropelar a Lomadee: ela nega quando recebe muitos pedidos seguidos.
-// - pausa entre pedidos, que aumenta sozinha quando ela nega e volta a diminuir quando aceita
-// - cada link tem até 3 tentativas
-// - para em ~4 min (a rota de salvar tem 5): o que faltar volta como "recusado" e vai no próximo clique
-// Devolve url da loja -> link curto.
-export async function encurtarVarios(organizationId: string, urls: string[], simultaneos = 2, limiteMs = 240_000): Promise<Map<string, string>> {
+// Vários de uma vez (tela de importar). Com o deep link não há pedido à Lomadee: é imediato.
+// Devolve url da loja -> link de afiliado.
+export async function encurtarVarios(organizationId: string, urls: string[], _simultaneos = 2, _limiteMs = 240_000): Promise<Map<string, string>> {
   const saida = new Map<string, string>();
-  const fila = [...new Set(urls.filter(Boolean))];
-  const fim = Date.now() + limiteMs;
-  let pausa = 300;
-  async function trabalhador() {
-    while (fila.length && Date.now() < fim) {
-      const u = fila.shift()!;
-      for (let tentativa = 0; tentativa < 3 && Date.now() < fim; tentativa++) {
-        let l: string | null = null;
-        try { l = await encurtarLomadee(organizationId, u); } catch { /* conta como falha */ }
-        if (l) { saida.set(u, l); pausa = Math.max(300, Math.round(pausa * 0.8)); break; }
-        pausa = Math.min(pausa * 2, 8000); // negou: vai mais devagar
-        await espera(pausa);
-      }
-      await espera(pausa);
-    }
+  for (const u of new Set(urls.filter(Boolean))) {
+    const l = await encurtarLomadee(organizationId, u, 'importador');
+    if (l) saida.set(u, l);
   }
-  await Promise.all(Array.from({ length: Math.min(simultaneos, fila.length) }, trabalhador));
   return saida;
 }

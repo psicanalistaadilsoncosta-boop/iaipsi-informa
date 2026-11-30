@@ -147,7 +147,7 @@ async function gerarLinkAfiliado(produto: any): Promise<string | null> {
     const res = await fetch(`${BASE_URL}/api/produtos/shorten`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url: produto.link, organizationId: produto.organizationId }),
+      body: JSON.stringify({ url: produto.link, organizationId: produto.organizationId, origem: 'cron' }),
       signal: AbortSignal.timeout(15000),
     });
     const data = await res.json();

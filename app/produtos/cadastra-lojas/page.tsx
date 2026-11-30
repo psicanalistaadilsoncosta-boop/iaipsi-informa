@@ -355,7 +355,7 @@ const VITRINES_CARTAO: { id: string; label: string; n1?: string[]; tipos: string
   { id: 'mercado', label: '🛒 Mercado', tipos: ['Bebidas', 'Alimentos', 'Café', 'Snacks', 'Hortifruti', 'Limpeza', 'Pet'] },
   { id: 'praVoce', label: '🎯 Pra você', tipos: ['Trabalhar e estudar', 'Ler e refletir', 'Mexer o corpo', 'Ficar conectado'] },
 ];
-const HOSTS_AFILIADOS = ['lmdee.link', 'lomadee.com', 'lomadee.com.br', 'awin1.com', 'apretailer.com.br', 'linksynergy.com', 'viator.com'];
+const HOSTS_AFILIADOS = ['lmdee.link', 'oferta.vc', 'compre.vc', 'lomadee.com', 'lomadee.com.br', 'awin1.com', 'apretailer.com.br', 'linksynergy.com', 'viator.com'];
 const ehLinkAfiliado = (u: string) => { try { const h = new URL(u).hostname.toLowerCase(); return HOSTS_AFILIADOS.some(d => h === d || h.endsWith('.' + d)); } catch { return false; } };
 
 function camposDaVitrine(v: string, n1: string, tipo: string): Record<string, any> {
