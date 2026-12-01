@@ -27,6 +27,13 @@ const brl = (v: any) => 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFract
 const quando = (p: any) => new Date(p.atualizadoEm || p.pinedAt || p.importadoEm || 0).getTime() || 0;
 const tipoImagem = (u: string) => /\.png(\?|$)/i.test(u) ? 'image/png' : /\.webp(\?|$)/i.test(u) ? 'image/webp' : 'image/jpeg';
 
+// Pinterest: foto em https e grande o bastante (foto em http ou pequena pode ser recusada sem aviso)
+function imagemPin(u: string) {
+  let s = String(u || '').trim().replace(/^http:\/\//i, 'https://');
+  s = s.replace(/\/cdn-cgi\/image\/([^/]*?)\bh=\d+/i, (_m, pre) => `/cdn-cgi/image/${pre}h=1000`); // ex.: Wine
+  return s;
+}
+
 function servivel(p: any) {
   if (!p || p.cartaoLoja || !p.link) return false;
   if (!(Number(p.preco) > 0)) return false;
@@ -60,8 +67,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ vitrine
       <guid isPermaLink="true">${xml(link)}</guid>
       <pubDate>${data}</pubDate>
       <description>${xml(descricao)}</description>
-      <enclosure url="${xml(p.imagem)}" type="${tipoImagem(String(p.imagem))}" length="0"/>
-      <media:content url="${xml(p.imagem)}" medium="image"/>
+      <enclosure url="${xml(imagemPin(p.imagem))}" type="${tipoImagem(String(p.imagem))}" length="0"/>
+      <media:content url="${xml(imagemPin(p.imagem))}" medium="image"/>
     </item>`;
   }).join('');
 
