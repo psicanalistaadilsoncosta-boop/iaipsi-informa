@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
       author: 'Adilson Costa',
     };
 
-    const updated = [newItem, ...existing].slice(0, 20);
+    const updated = [newItem, ...existing].slice(0, 500);
     await kv.set(KEY, updated);
 
     revalidatePath('/'); return NextResponse.json({ success: true, item: newItem });
