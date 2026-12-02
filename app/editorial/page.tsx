@@ -119,9 +119,9 @@ export default function EditorialPage() {
 
   async function loadPublished() {
     try {
-      const res = await fetch('/editorial.json');
+      const res = await fetch('/api/editorial/save', { cache: 'no-store' });
       const data = await res.json();
-      setPublished(data);
+      setPublished(Array.isArray(data) ? data : []);
     } catch {
       setPublished([]);
     }

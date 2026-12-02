@@ -24,6 +24,11 @@ async function read(): Promise<EditorialItem[]> {
   }
 }
 
+export async function GET(req: NextRequest) {
+  if (!isAdmin(req)) return NextResponse.json({ error: 'não autorizado' }, { status: 401 });
+  return NextResponse.json(await read());
+}
+
 export async function POST(req: NextRequest) {
   if (!isAdmin(req)) return NextResponse.json({ error: 'não autorizado' }, { status: 401 });
   try {
