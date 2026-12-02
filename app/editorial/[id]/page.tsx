@@ -29,7 +29,9 @@ function renderAnalysis(text: string) {
       const title = trimmed.replace(/\*\*/g, '');
       return <h2 key={i} style={{ fontSize: '1rem', fontWeight: 700, color: '#111827', margin: '24px 0 8px', textTransform: 'none' }}>{title}</h2>;
     }
-    const parsed = trimmed.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    const parsed = trimmed
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener" style="color:#be185d;font-weight:700">$1</a>');
     return <p key={i} style={{ margin: '0 0 16px', lineHeight: 1.85, fontSize: '1.05rem', color: '#374151' }} dangerouslySetInnerHTML={{ __html: parsed }} />;
   });
 }

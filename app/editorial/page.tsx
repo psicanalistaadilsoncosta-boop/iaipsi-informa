@@ -28,7 +28,9 @@ const CATEGORY_COLORS: Record<string, string> = {
 
 function renderAnalysis(text: string) {
   return text.split('\n').map((line, i) => {
-    const parsed = line.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    const parsed = line
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener" style="color:#be185d;font-weight:700">$1</a>');
     if (!parsed.trim()) return <br key={i} />;
     return <p key={i} style={{ margin: '0 0 8px', lineHeight: 1.6 }} dangerouslySetInnerHTML={{ __html: parsed }} />;
   });
