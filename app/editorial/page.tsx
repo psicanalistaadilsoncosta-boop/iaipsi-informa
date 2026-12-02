@@ -87,6 +87,13 @@ export default function EditorialPage() {
   const [activeTab, setActiveTab] = useState<'rascunhos' | 'publicados'>('rascunhos');
   const [activeCategory, setActiveCategory] = useState<string>('Todas');
 
+  // Notícia incluída pelo link (fica no topo da lista até publicar; não some no "Atualizar")
+  const [manuais, setManuais] = useState<NewsItem[]>([]);
+  const [linkUrl, setLinkUrl] = useState('');
+  const [linkLendo, setLinkLendo] = useState(false);
+  const [linkErro, setLinkErro] = useState('');
+  const [linkForm, setLinkForm] = useState<{ title: string; snippet: string; category: string; link: string } | null>(null);
+
   useEffect(() => {
     fetch('/api/editorial/auth/check').then(r => r.json()).then(d => setAuth(d.ok)).catch(() => setAuth(false));
   }, []);
@@ -118,6 +125,36 @@ export default function EditorialPage() {
     }
   }
 
+  // Cola o link -> o site lê título e resumo da página -> você confere e adiciona
+  async function lerLink() {
+    if (!linkUrl.trim()) return;
+    setLinkLendo(true); setLinkErro(''); setLinkForm(null);
+    try {
+      const r = await fetch('/api/editorial/ler-link', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: linkUrl.trim() }),
+      });
+      const d = await r.json();
+      if (!d.ok) setLinkErro(d.error || 'Não consegui ler a página.');
+      const resumo = [d.resumo, d.site ? `(${d.site}${d.data ? ', ' + new Date(d.data).toLocaleDateString('pt-BR') : ''})` : '']
+        .filter(Boolean).join(' ');
+      setLinkForm({ title: d.titulo || '', snippet: d.ok ? resumo : '', category: linkForm?.category || 'Psicanálise', link: d.link || linkUrl.trim() });
+    } catch {
+      setLinkErro('Não consegui ler a página. Preencha título e resumo à mão.');
+      setLinkForm({ title: '', snippet: '', category: 'Psicanálise', link: linkUrl.trim() });
+    }
+    setLinkLendo(false);
+  }
+
+  function adicionarLink() {
+    if (!linkForm || !linkForm.title.trim() || !linkForm.link.trim()) return;
+    const item: NewsItem = { title: linkForm.title.trim(), snippet: linkForm.snippet.trim(), category: linkForm.category, link: linkForm.link.trim() };
+    setManuais(prev => [item, ...prev.filter(n => n.link !== item.link)]);
+    setActiveCategory('Todas');
+    setLinkForm(null); setLinkUrl(''); setLinkErro('');
+    handleAnalyze(item); // já gera o rascunho da IA
+  }
+
   async function handleAnalyze(item: NewsItem) {
     setAnalyzing(item.link);
     try {
@@ -146,6 +183,7 @@ export default function EditorialPage() {
         body: JSON.stringify({ title: item.title, analysis, link: item.link, category: item.category }),
       });
       await loadPublished();
+      setManuais(prev => prev.filter(m => m.link !== item.link)); // publicada: sai do topo
       setActiveTab('publicados');
     } finally {
       setSaving(null);
@@ -163,8 +201,9 @@ export default function EditorialPage() {
   }
 
   const color = (cat: string) => CATEGORY_COLORS[cat] || '#2563eb';
-  const filteredNews = activeCategory === 'Todas' ? news : news.filter(n => n.category === activeCategory);
-  const newsCategories = ['Todas', ...Array.from(new Set(news.map(n => n.category)))];
+  const todas = [...manuais, ...news.filter(n => !manuais.some(m => m.link === n.link))];
+  const filteredNews = activeCategory === 'Todas' ? todas : todas.filter(n => n.category === activeCategory);
+  const newsCategories = ['Todas', ...Array.from(new Set(todas.map(n => n.category)))];
 
   if (auth === null) return (
     <main style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f9fafb' }}>
@@ -192,7 +231,7 @@ export default function EditorialPage() {
       <div style={{ display: 'flex', gap: '8px', marginBottom: '24px' }}>
         {(['rascunhos', 'publicados'] as const).map(tab => (
           <button key={tab} onClick={() => setActiveTab(tab)} style={{ padding: '8px 20px', borderRadius: '8px', border: 'none', backgroundColor: activeTab === tab ? '#be185d' : '#fff', color: activeTab === tab ? '#fff' : '#374151', fontWeight: 600, fontSize: '0.9rem', cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}>
-            {tab === 'rascunhos' ? `📰 Notícias (${news.length})` : `✅ Publicados (${published.length})`}
+            {tab === 'rascunhos' ? `📰 Notícias (${todas.length})` : `✅ Publicados (${published.length})`}
           </button>
         ))}
         <button onClick={loadNews} style={{ marginLeft: 'auto', padding: '8px 16px', borderRadius: '8px', border: '1px solid #e5e7eb', backgroundColor: '#fff', color: '#374151', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer' }}>
@@ -202,6 +241,46 @@ export default function EditorialPage() {
 
       {activeTab === 'rascunhos' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          {/* Incluir notícia pelo link */}
+          <section style={{ backgroundColor: '#fff', borderRadius: '12px', border: '2px dashed #f9a8d4', padding: '16px' }}>
+            <div style={{ fontWeight: 700, color: '#be185d', fontSize: '0.95rem', marginBottom: '8px' }}>🔗 Incluir notícia pelo link</div>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <input value={linkUrl} onChange={e => setLinkUrl(e.target.value)} onKeyDown={e => e.key === 'Enter' && lerLink()}
+                placeholder="Cole aqui o link da notícia (ex.: https://www.infomoney.com.br/...)" aria-label="Link da notícia"
+                style={{ flex: 1, minWidth: '240px', padding: '9px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.88rem' }} />
+              <button onClick={lerLink} disabled={linkLendo || !linkUrl.trim()}
+                style={{ padding: '9px 18px', borderRadius: '8px', border: 'none', backgroundColor: '#be185d', color: '#fff', fontWeight: 700, fontSize: '0.88rem', cursor: 'pointer', opacity: linkLendo || !linkUrl.trim() ? 0.6 : 1 }}>
+                {linkLendo ? '⏳ Lendo...' : 'Ler notícia'}
+              </button>
+            </div>
+            {linkErro && <p style={{ color: '#9a3412', fontSize: '0.82rem', margin: '8px 0 0' }}>⚠️ {linkErro}</p>}
+            {linkForm && (
+              <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <label style={{ fontSize: '0.72rem', fontWeight: 700, color: '#6b7280' }}>TÍTULO</label>
+                <input value={linkForm.title} onChange={e => setLinkForm({ ...linkForm, title: e.target.value })}
+                  style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.9rem', fontWeight: 600 }} />
+                <label style={{ fontSize: '0.72rem', fontWeight: 700, color: '#6b7280' }}>RESUMO (é o que a IA usa para o rascunho: quanto mais completo, melhor)</label>
+                <textarea value={linkForm.snippet} onChange={e => setLinkForm({ ...linkForm, snippet: e.target.value })} rows={4}
+                  style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.85rem', lineHeight: 1.5, fontFamily: 'system-ui, sans-serif', resize: 'vertical' }} />
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <label style={{ fontSize: '0.72rem', fontWeight: 700, color: '#6b7280' }}>CATEGORIA</label>
+                  <select value={linkForm.category} onChange={e => setLinkForm({ ...linkForm, category: e.target.value })}
+                    style={{ padding: '7px 10px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.85rem' }}>
+                    {Object.keys(CATEGORY_COLORS).map(c => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                  <button onClick={() => { setLinkForm(null); setLinkErro(''); }}
+                    style={{ marginLeft: 'auto', padding: '8px 14px', borderRadius: '8px', border: '1px solid #e5e7eb', backgroundColor: '#fff', color: '#374151', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer' }}>
+                    Cancelar
+                  </button>
+                  <button onClick={adicionarLink} disabled={!linkForm.title.trim()}
+                    style={{ padding: '8px 16px', borderRadius: '8px', border: 'none', backgroundColor: '#be185d', color: '#fff', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer', opacity: linkForm.title.trim() ? 1 : 0.6 }}>
+                    ➕ Adicionar e gerar análise
+                  </button>
+                </div>
+              </div>
+            )}
+          </section>
+
           {!loadingNews && news.length > 0 && (
             <nav style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
               {newsCategories.map(cat => {
@@ -218,7 +297,7 @@ export default function EditorialPage() {
 
           {loadingNews ? (
             <div style={{ textAlign: 'center', padding: '40px', color: '#6b7280' }}>⏳ Carregando notícias...</div>
-          ) : filteredNews.length === 0 ? (
+          ) : filteredNews.length === 0 && !manuais.length ? (
             <div style={{ textAlign: 'center', padding: '40px', color: '#6b7280' }}>Nenhuma notícia encontrada.</div>
           ) : (
             filteredNews.map((item) => {
@@ -228,7 +307,10 @@ export default function EditorialPage() {
 
               return (
                 <div key={item.link} style={{ backgroundColor: '#fff', borderRadius: '12px', border: '1px solid #e5e7eb', padding: '20px', boxShadow: '0 1px 4px rgba(0,0,0,0.04)' }}>
-                  <div style={{ marginBottom: '8px' }}>
+                  <div style={{ marginBottom: '8px', display: 'flex', gap: '6px', alignItems: 'center' }}>
+                    {manuais.some(m => m.link === item.link) && (
+                      <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#be185d', backgroundColor: '#fdf2f8', padding: '2px 8px', borderRadius: '20px' }}>🔗 pelo link</span>
+                    )}
                     <span style={{ backgroundColor: color(item.category), color: '#fff', fontSize: '0.7rem', fontWeight: 700, padding: '2px 8px', borderRadius: '20px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                       {item.category}
                     </span>
