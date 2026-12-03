@@ -19,7 +19,7 @@ function hojeSP() {
 }
 
 function rede(host: string) {
-  if (/lmdee\.link|lomadee\./.test(host)) return 'Lomadee';
+  if (/lmdee\.link|lomadee\.|oferta\.vc|compre\.vc/.test(host)) return 'Lomadee';
   if (/awin1\.com/.test(host)) return 'Awin';
   if (/apretailer\.com\.br/.test(host)) return 'Actionpay';
   if (/linksynergy\.com/.test(host)) return 'Rakuten';
@@ -30,7 +30,7 @@ function rede(host: string) {
 // quando o link não traz a loja, tenta achar o site final dentro do link de afiliado
 function lojaPeloLink(u: URL) {
   if (/viator\.com/.test(u.hostname)) return 'Viator';
-  const destino = u.searchParams.get('ued') || u.searchParams.get('murl') || decodeURIComponent(u.pathname.split('url=')[1] || '');
+  const destino = u.searchParams.get('ued') || u.searchParams.get('murl') || u.searchParams.get('url') || decodeURIComponent(u.pathname.split('url=')[1] || '');
   try { return new URL(destino).hostname.replace(/^www\./, ''); } catch { return 'loja desconhecida'; }
 }
 
