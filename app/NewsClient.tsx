@@ -575,7 +575,7 @@ export default function NewsClient({ posts, ads, editorial, sabores, artigosProd
             </span>
             <div>
               <h1>Com a <b>Lupa</b></h1>
-              <small>Notícias e ofertas vistas de perto</small>
+              <small>Sua revista online</small>
             </div>
           </a>
           <nav className="hx-nav" aria-label="Navegação principal">
