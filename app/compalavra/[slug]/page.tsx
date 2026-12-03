@@ -78,7 +78,7 @@ export default async function ArtigoComPalavraPage({ params }: { params: Promise
   const idNarrado = idYouTube(artigo.videoNarrado);
 
   return (
-    <main style={{ maxWidth: '720px', margin: '0 auto', padding: '24px 16px' }}>
+    <main style={{ maxWidth: '720px', margin: '0 auto', padding: '24px 16px', fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif", color: '#1f2937' }}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -96,13 +96,18 @@ export default async function ArtigoComPalavraPage({ params }: { params: Promise
           }).replace(/</g, '\\u003c'),
         }}
       />
-      <nav style={{ marginBottom: '24px', fontSize: '0.8rem', color: '#6b7280' }}>
-        <Link href="/" style={{ color: '#0f766e', textDecoration: 'none' }}>Início</Link>
-        {' / '}
-        <Link href="/compalavra" style={{ color: '#0f766e', textDecoration: 'none' }}>ComAPalavra</Link>
-        {' / '}
-        <span>{artigo.titulo}</span>
-      </nav>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: '24px' }}>
+        <nav style={{ fontSize: '0.8rem', color: '#6b7280', flex: '1 1 260px', minWidth: 0 }}>
+          <Link href="/" style={{ color: '#0f766e', textDecoration: 'none' }}>Início</Link>
+          {' / '}
+          <Link href="/compalavra" style={{ color: '#0f766e', textDecoration: 'none' }}>ComAPalavra</Link>
+          {' / '}
+          <span>{artigo.titulo}</span>
+        </nav>
+        <Link href="/compalavra" style={{ backgroundColor: '#0f766e', color: '#fff', padding: '10px 18px', borderRadius: '999px', fontWeight: 700, fontSize: '0.88rem', textDecoration: 'none', whiteSpace: 'nowrap' }}>
+          📚 Todos os artigos da coluna →
+        </Link>
+      </div>
 
       <div style={{ borderBottom: '2px solid #0f766e', marginBottom: '32px', paddingBottom: '20px' }}>
         <div style={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '2px', color: '#0f766e', textTransform: 'uppercase', marginBottom: '10px' }}>{cat.emoji} ComAPalavra · {cat.nome} · Adilson Costa</div>
@@ -145,7 +150,7 @@ export default async function ArtigoComPalavraPage({ params }: { params: Promise
       </div>
 
       <div style={{ marginTop: '32px', textAlign: 'center' }}>
-        <Link href="/compalavra" style={{ color: '#0f766e', fontWeight: 600, textDecoration: 'none', fontSize: '0.9rem' }}>← Ver todos os artigos</Link>
+        <Link href="/compalavra" style={{ display: 'inline-block', backgroundColor: '#0f766e', color: '#fff', padding: '14px 28px', borderRadius: '12px', fontWeight: 800, fontSize: '1rem', textDecoration: 'none' }}>📚 Ver todos os artigos da coluna →</Link>
       </div>
     </main>
   );
