@@ -1,109 +1,101 @@
-// Substitua o <footer> atual no NewsClient.tsx por este componente
-// Cole no topo do NewsClient.tsx: import FooterSite from './FooterSite';
-// E no JSX substitua o <footer>...</footer> por <FooterSite />
+// app/FooterSite.tsx
+// Rodapé do site (escuro, no estilo novo da home). Mesmo conteúdo de antes: marca, links, avisos e direitos.
+
+const CONTEUDO = [
+  { href: '/ofertas-selecionadas', label: '⭐ Ofertas Selecionadas' },
+  { href: '/oferta-do-dia', label: '🔥 Ofertas do Dia' },
+  { href: '/ofertas', label: '🛍 Ofertas & Cupons' },
+  { href: '/parcelado', label: '💳 Parcelado sem Juros' },
+  { href: '/arquivo-editorial', label: '📰 Análises Editoriais' },
+  { href: '/arquivo-sabores', label: '🍽 Sabores & Destinos' },
+  { href: '/compalavra', label: '✍️ Com a Palavra' },
+];
 
 export default function FooterSite() {
   const ano = new Date().getFullYear();
 
   return (
-    <footer style={{ marginTop: '48px', backgroundColor: '#fff', borderTop: '1px solid #e5e7eb', fontFamily: 'system-ui, sans-serif' }}>
+    <footer className="ft">
+      <style>{CSS}</style>
 
-      {/* Faixa superior */}
-      <div style={{ maxWidth: '1060px', margin: '0 auto', padding: '40px 20px 32px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '32px' }}>
-
-          {/* Coluna 1 — Marca */}
-          <div>
-            <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#111827', margin: '0 0 2px' }}>🔍 Com a Lupa</h3>
-            <p style={{ fontSize: '0.7rem', color: '#9ca3af', margin: '0 0 6px' }}>por IAIPSI</p>
-<p style={{ fontSize: '0.8rem', color: '#5B3E96', fontStyle: 'italic', fontWeight: 600, margin: '0 0 10px' }}>Tem coisa que só aparece quando você olha de perto.</p>
-            <p style={{ fontSize: '0.65rem', color: '#6b7280', lineHeight: 1.6, margin: '0 0 16px' }}>
-              Agregador de notícias com curadoria editorial, análises psicanalíticas e seleção de ofertas.
-            </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <a href="https://iaipsi.com" target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.65rem', color: '#2563eb', textDecoration: 'none', fontWeight: 500 }}>
-                🌐 iaipsi.com — Instituto de Psicanálise
-              </a>
-              <a href="https://sistemaconsciente.com.br" target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.65rem', color: '#2563eb', textDecoration: 'none', fontWeight: 500 }}>
-                🧠 sistemaconsciente.com.br — Liderança Consciente
-              </a>
-              <a href="https://arquivopsi.com" target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.65rem', color: '#2563eb', textDecoration: 'none', fontWeight: 500 }}>
-                📁 arquivopsi.com — SaaS para Psicanalistas
-              </a>
-            </div>
+      <div className="ft-wrap ft-grade">
+        {/* Marca */}
+        <div className="ft-marca">
+          <div className="ft-logo">
+            <span className="ft-logo-box" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F172A" strokeWidth="2.8" strokeLinecap="round">
+                <circle cx="10.5" cy="10.5" r="6.5" /><line x1="15.5" y1="15.5" x2="21" y2="21" />
+              </svg>
+            </span>
+            <span>Com a <b>Lupa</b></span>
           </div>
-
-          {/* Coluna 2 — Conteúdo */}
-          <div>
-            <h4 style={{ fontSize: '0.65rem', fontWeight: 700, color: '#374151', margin: '0 0 12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Conteúdo</h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {[
-                { href: '/arquivo-editorial', label: '📰 Análises Editoriais' },
-                { href: '/arquivo-sabores', label: '🍽 Sabores & Destinos' },
-                { href: '/ofertas', label: '🛍 Ofertas & Cupons' },
-                { href: '/ofertas-selecionadas', label: '⭐ Ofertas Selecionadas' },
-                { href: '/parcelado', label: '💳 Parcelado sem Juros' },
-                { href: '/oferta-do-dia', label: '🔥 Ofertas do Dia' },
-              ].map(({ href, label }) => (
-                <a key={href} href={href} style={{ fontSize: '0.65rem', color: '#6b7280', textDecoration: 'none', fontWeight: 500 }}>
-                  {label}
-                </a>
-              ))}
-            </div>
+          <p className="ft-frase">Tem coisa que só aparece quando você olha de perto.</p>
+          <p className="ft-txt">Agregador de notícias com curadoria editorial, análises psicanalíticas e seleção de ofertas. Por IAIPSI.</p>
+          <div className="ft-sites">
+            <a href="https://iaipsi.com" target="_blank" rel="noopener noreferrer">🌐 iaipsi.com — Instituto de Psicanálise</a>
+            <a href="https://sistemaconsciente.com.br" target="_blank" rel="noopener noreferrer">🧠 sistemaconsciente.com.br — Liderança Consciente</a>
+            <a href="https://arquivopsi.com" target="_blank" rel="noopener noreferrer">📁 arquivopsi.com — SaaS para Psicanalistas</a>
           </div>
+        </div>
 
-          {/* Coluna 3 — Sobre */}
-          <div>
-            <h4 style={{ fontSize: '0.65rem', fontWeight: 700, color: '#374151', margin: '0 0 12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Sobre</h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <a href="/termos" style={{ fontSize: '0.65rem', color: '#6b7280', textDecoration: 'none', fontWeight: 500 }}>📄 Termos de Uso</a>
-              <a href="/termos" style={{ fontSize: '0.65rem', color: '#6b7280', textDecoration: 'none', fontWeight: 500 }}>🔒 Política de Privacidade</a>
-            </div>
-            <div style={{ marginTop: '20px', backgroundColor: '#f0fdf4', borderRadius: '8px', padding: '12px 14px', border: '1px solid #bbf7d0' }}>
-              <p style={{ fontSize: '0.65rem', color: '#047857', margin: 0, lineHeight: 1.5, fontWeight: 500 }}>
-                🍪 Não utilizamos cookies de rastreamento.<br />
-                </p>
-            </div>
+        {/* Conteúdo */}
+        <div>
+          <h4>Conteúdo</h4>
+          <div className="ft-links">
+            {CONTEUDO.map(({ href, label }) => <a key={href} href={href}>{label}</a>)}
           </div>
+        </div>
 
-          {/* Coluna 4 — Adilson */}
-          <div>
-            <h4 style={{ fontSize: '0.55rem', fontWeight: 700, color: '#374151', margin: '0 0 12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}></h4>
-           </div>
-
+        {/* Sobre */}
+        <div>
+          <h4>Sobre</h4>
+          <div className="ft-links">
+            <a href="/termos">📄 Termos de Uso</a>
+            <a href="/termos">🔒 Política de Privacidade</a>
+          </div>
+          <div className="ft-selo">🍪 Não utilizamos cookies de rastreamento.</div>
         </div>
       </div>
 
-      {/* Faixa de disclaimers */}
-      <div style={{ borderTop: '1px solid #f3f4f6', backgroundColor: '#f9fafb' }}>
-        <div style={{ maxWidth: '1060px', margin: '0 auto', padding: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <p style={{ fontSize: '0.72rem', color: '#9ca3af', margin: 0, lineHeight: 1.6 }}>
-            <strong style={{ color: '#6b7280' }}>Notícias:</strong> Coletadas automaticamente dos principais portais de comunicação do Brasil e do mundo via feeds RSS públicos. O site Com a Lupa não é autor das matérias jornalísticas exibidas.
-          </p>
-          <p style={{ fontSize: '0.72rem', color: '#9ca3af', margin: 0, lineHeight: 1.6 }}>
-            <strong style={{ color: '#6b7280' }}>Análises editoriais e Sabores & Destinos:</strong> Elaboradas com auxílio de inteligência artificial e revisadas.
-          </p>
-          <p style={{ fontSize: '0.72rem', color: '#9ca3af', margin: 0, lineHeight: 1.6 }}>
-            <strong style={{ color: '#6b7280' }}>Ofertas e afiliados:</strong> Os produtos, ofertas e cupons exibidos são de responsabilidade exclusiva dos respectivos anunciantes. Preços, condições e disponibilidade estão sujeitos a alteração. Confira sempre o valor final no site do anunciante antes de concluir a compra. Lojas com a indicação de Preço convertido de USD estão localizadas em outro país, e as compras podem estar sujeitas a tributação de importação, que nem sempre aparece no carrinho e pode ser cobrada na entrega.<br />Links de afiliado: ao comprar através deles você apoia o site Com a Lupa sem custo adicional para você.
-          </p>
-          <p style={{ fontSize: '0.72rem', color: '#9ca3af', margin: 0, lineHeight: 1.6 }}>
-            <strong style={{ color: '#6b7280' }}>Reputação das lojas:</strong> Os selos &quot;RA&quot; indicam a reputação da loja no Reclame AQUI (Boa, Ótima ou RA1000) e se ela foi campeã do Prêmio Reclame AQUI 2025, conforme consulta feita pelo Com a Lupa em setembro de 2026. A reputação pode mudar: clique no selo para ver a situação atual. O Com a Lupa não tem vínculo com o Reclame AQUI.
-          </p>
+      {/* Avisos */}
+      <div className="ft-avisos">
+        <div className="ft-wrap">
+          <p><strong>Notícias:</strong> Coletadas automaticamente dos principais portais de comunicação do Brasil e do mundo via feeds RSS públicos. O site Com a Lupa não é autor das matérias jornalísticas exibidas.</p>
+          <p><strong>Análises editoriais e Sabores &amp; Destinos:</strong> Elaboradas com auxílio de inteligência artificial e revisadas.</p>
+          <p><strong>Ofertas e afiliados:</strong> Os produtos, ofertas e cupons exibidos são de responsabilidade exclusiva dos respectivos anunciantes. Preços, condições e disponibilidade estão sujeitos a alteração. Confira sempre o valor final no site do anunciante antes de concluir a compra. Lojas com a indicação de Preço convertido de USD estão localizadas em outro país, e as compras podem estar sujeitas a tributação de importação, que nem sempre aparece no carrinho e pode ser cobrada na entrega.<br />Links de afiliado: ao comprar através deles você apoia o site Com a Lupa sem custo adicional para você.</p>
+          <p><strong>Reputação das lojas:</strong> Os selos &quot;RA&quot; indicam a reputação da loja no Reclame AQUI (Boa, Ótima ou RA1000) e se ela foi campeã do Prêmio Reclame AQUI 2025, conforme consulta feita pelo Com a Lupa em setembro de 2026. A reputação pode mudar: clique no selo para ver a situação atual. O Com a Lupa não tem vínculo com o Reclame AQUI.</p>
         </div>
       </div>
 
-      {/* Rodapé final */}
-      <div style={{ borderTop: '1px solid #e5e7eb', backgroundColor: '#fff' }}>
-        <div style={{ maxWidth: '1060px', margin: '0 auto', padding: '14px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-          <p style={{ fontSize: '0.72rem', color: '#9ca3af', margin: 0 }}>
-            © {ano} Com a Lupa · por IAIPSI · Todos os direitos reservados
-          </p>
-          <p style={{ fontSize: '0.72rem', color: '#9ca3af', margin: 0 }}>
-            
-          </p>
-        </div>
+      <div className="ft-final">
+        <div className="ft-wrap">© {ano} Com a Lupa (comlupa.com.br) · por IAIPSI · Todos os direitos reservados</div>
       </div>
-
     </footer>
   );
 }
+
+const CSS = `
+.ft{margin-top:56px;background:#0F172A;color:#cbd5e1;font-family:system-ui,-apple-system,sans-serif}
+.ft-wrap{max-width:1160px;margin:0 auto;padding:0 20px;box-sizing:border-box}
+.ft-grade{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:40px;padding-top:44px;padding-bottom:36px}
+.ft-logo{display:flex;align-items:center;gap:10px;font-size:1.25rem;font-weight:800;color:#fff;letter-spacing:-.02em}
+.ft-logo b{color:#FBBF24}
+.ft-logo-box{width:36px;height:36px;border-radius:11px;background:#F59E0B;display:grid;place-items:center}
+.ft-frase{font-size:.88rem;color:#FBBF24;font-style:italic;font-weight:600;margin:14px 0 6px}
+.ft-txt{font-size:.8rem;color:#94a3b8;line-height:1.6;margin:0 0 14px}
+.ft-sites{display:flex;flex-direction:column;gap:6px}
+.ft-sites a{font-size:.76rem;color:#93c5fd;text-decoration:none}
+.ft-sites a:hover{color:#fff}
+.ft h4{font-size:.72rem;font-weight:800;color:#fff;margin:6px 0 14px;text-transform:uppercase;letter-spacing:.1em}
+.ft-links{display:flex;flex-direction:column;gap:9px}
+.ft-links a{font-size:.85rem;color:#94a3b8;text-decoration:none;transition:color .2s}
+.ft-links a:hover{color:#FBBF24}
+.ft-selo{margin-top:18px;font-size:.76rem;color:#6ee7b7;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);border-radius:10px;padding:10px 12px}
+.ft-avisos{border-top:1px solid #1e293b;background:#0b1222}
+.ft-avisos .ft-wrap{padding-top:22px;padding-bottom:22px;display:flex;flex-direction:column;gap:9px}
+.ft-avisos p{font-size:.72rem;color:#64748b;margin:0;line-height:1.65}
+.ft-avisos strong{color:#94a3b8}
+.ft-final{border-top:1px solid #1e293b}
+.ft-final .ft-wrap{padding-top:16px;padding-bottom:16px;font-size:.74rem;color:#64748b}
+@media (max-width:760px){.ft-grade{grid-template-columns:1fr;gap:28px}}
+`;

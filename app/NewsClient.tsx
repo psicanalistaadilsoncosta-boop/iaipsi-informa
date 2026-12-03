@@ -4,13 +4,176 @@ import { useState, useEffect, Fragment } from 'react';
 import { FeedItem, AdItem, EditorialItem, SaboresItem } from './page';
 import FooterSite from './FooterSite';
 import OfertaDestaque from './OfertaDestaque';
-import ArtigosProdutoSection from './ArtigosProdutoSection';
-import ViagemDestaque from './ViagemDestaque';
 import BannerDestaque from './banners/BannerDestaque';
 import { TEMAS } from './temas/temas';
 import OfertasLupadas from './temas/OfertasLupadas';
-import LogoComAPalavra from './temas/LogoComAPalavra';
 import Carrossel from './Carrossel';
+
+// ─── VISUAL DA HOME ───────────────────────────────────────────────────────
+// Paleta: azul-marinho (texto e fundos escuros), âmbar (botões e destaques),
+// verde (lista no e-mail) e creme (coluna Com a Palavra).
+const COR = {
+  navy: '#0F172A', slate: '#1E293B', amber: '#D97706', orange: '#EA580C',
+  emerald: '#059669', cream: '#FDFBF7', bg: '#F8F9FA', linha: '#e2e8f0', cinza: '#64748b',
+};
+
+const CSS_HOME = `
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap');
+.hx{background:${COR.bg};min-height:100vh;color:${COR.navy};font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+.hx-wrap{max-width:1160px;margin:0 auto;padding:0 20px;box-sizing:border-box}
+.hx-serif{font-family:'Playfair Display',Georgia,serif}
+
+/* Cabeçalho */
+.hx-head{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid ${COR.linha}}
+.hx-head-in{height:70px;display:flex;align-items:center;gap:20px}
+.hx-logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:${COR.navy};flex-shrink:0}
+.hx-logo-box{width:40px;height:40px;border-radius:12px;background:${COR.navy};display:grid;place-items:center}
+.hx-logo h1{margin:0;font-size:1.3rem;font-weight:800;letter-spacing:-.03em;line-height:1}
+.hx-logo h1 b{color:${COR.amber}}
+.hx-logo small{display:block;font-size:.6rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#94a3b8;margin-top:4px}
+.hx-nav{display:flex;gap:22px;margin-left:auto;font-size:.88rem;font-weight:600}
+.hx-nav a{color:#475569;text-decoration:none;transition:color .2s}
+.hx-nav a:hover{color:${COR.navy}}
+.hx-cta{background:${COR.amber};color:#fff;padding:10px 18px;border-radius:999px;font-size:.85rem;font-weight:800;text-decoration:none;white-space:nowrap;transition:background .2s}
+.hx-cta:hover{background:${COR.orange}}
+
+/* Primeira dobra */
+.hx-hero{display:grid;grid-template-columns:2fr 1fr;gap:20px;margin:24px 0 18px;align-items:stretch}
+.hx-hero-main{border-radius:18px;overflow:hidden;min-width:0;background:${COR.navy}}
+.hx-hero-main > section{margin:0 !important}
+.hx-cp-hero{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:380px;height:100%;color:#fff;text-decoration:none}
+.hx-cp-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.hx-cp-hero:after{content:'';position:absolute;inset:0;background:linear-gradient(to top,${COR.navy} 5%,rgba(15,23,42,.7) 50%,transparent)}
+.hx-cp-hero > div{position:relative;z-index:1;padding:30px;max-width:640px}
+.hx-chip{display:inline-flex;gap:6px;align-items:center;padding:4px 12px;border-radius:999px;background:rgba(245,158,11,.18);border:1px solid rgba(251,191,36,.4);color:#FCD34D;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.hx-cp-hero h2{font-size:2rem;font-weight:800;line-height:1.15;margin:14px 0 10px;letter-spacing:-.02em}
+.hx-cp-hero p{color:#e2e8f0;font-size:.95rem;line-height:1.55;margin:0 0 18px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hx-btn-amber{display:inline-flex;align-items:center;gap:8px;background:${COR.amber};color:#fff;padding:12px 20px;border-radius:12px;font-weight:800;font-size:.88rem;text-decoration:none;border:none;cursor:pointer;transition:background .2s}
+.hx-btn-amber:hover{background:${COR.orange}}
+
+.hx-lista{position:relative;overflow:hidden;border-radius:18px;padding:26px;background:linear-gradient(135deg,#ecfdf5,#fff 55%,#fffbeb);border:1px solid #a7f3d0;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.hx-lista:before{content:'';position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:rgba(16,185,129,.1)}
+.hx-lista-top{display:flex;align-items:center;gap:12px;position:relative}
+.hx-lista-ico{width:52px;height:52px;border-radius:15px;background:${COR.navy};border:2px solid #34d399;display:grid;place-items:center;font-size:1.5rem;flex-shrink:0}
+.hx-tag-verde{display:inline-block;background:#d1fae5;color:#065f46;font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:6px}
+.hx-lista h2{font-size:1.45rem;font-weight:800;line-height:1.2;margin:0;color:${COR.navy};position:relative}
+.hx-lista p{font-size:.88rem;color:#475569;line-height:1.55;margin:0;position:relative}
+.hx-lista ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:.8rem;font-weight:600;color:#334155;position:relative}
+.hx-lista li:before{content:'✓';display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:${COR.emerald};color:#fff;font-size:.65rem;margin-right:8px}
+.hx-btn-verde{display:flex;justify-content:center;align-items:center;gap:8px;background:${COR.emerald};color:#fff;padding:14px;border-radius:12px;font-weight:800;font-size:.9rem;text-decoration:none;box-shadow:0 6px 16px rgba(5,150,105,.22);transition:background .2s;position:relative}
+.hx-btn-verde:hover{background:#047857}
+
+/* Pílulas */
+.hx-pilulas{display:flex;gap:10px;overflow-x:auto;padding:2px 0 8px;margin-bottom:30px;scrollbar-width:none}
+.hx-pilulas::-webkit-scrollbar{display:none}
+.hx-pilula{flex-shrink:0;padding:10px 16px;border-radius:999px;font-size:.85rem;font-weight:700;text-decoration:none;background:#fff;color:#334155;border:1px solid ${COR.linha};transition:border-color .2s,color .2s}
+.hx-pilula:hover{border-color:#fbbf24;color:${COR.navy}}
+.hx-pilula.forte{background:${COR.navy};color:#fff;border-color:${COR.navy}}
+.hx-pilula.amber{background:#fffbeb;color:#92400e;border-color:#fde68a}
+
+/* Títulos de seção */
+.hx-sec{margin-bottom:40px}
+.hx-sec-topo{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.hx-eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:${COR.amber};margin-bottom:4px}
+.hx-sec-topo h2{font-size:1.6rem;font-weight:800;color:${COR.navy};margin:0;letter-spacing:-.02em;line-height:1.15}
+.hx-sec-topo .hx-sub{font-size:.85rem;color:${COR.cinza};margin-top:4px}
+.hx-link{font-size:.88rem;color:${COR.amber};font-weight:800;text-decoration:none;white-space:nowrap}
+.hx-link:hover{color:${COR.orange}}
+
+/* Lupa, me ajuda? */
+.hx-ajuda{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;background:#fffbeb;border:1px solid #fde68a;border-radius:18px;padding:28px;margin-bottom:40px;text-decoration:none;color:inherit}
+.hx-ajuda h2{font-size:1.8rem;font-weight:800;margin:6px 0 8px;letter-spacing:-.02em;color:${COR.navy}}
+.hx-ajuda p{color:#57534e;margin:0 0 18px;font-size:.95rem;line-height:1.55}
+.hx-ajuda-card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 10px 28px rgba(15,23,42,.08)}
+.hx-ajuda-card small{font-size:.68rem;font-weight:800;letter-spacing:.08em;color:${COR.amber}}
+.hx-ajuda-card h3{margin:6px 0 12px;font-size:1.05rem;color:${COR.navy}}
+.hx-ajuda-ops{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hx-ajuda-ops span{border:1px solid ${COR.linha};border-radius:10px;padding:10px;font-size:.8rem;font-weight:700;color:#334155}
+
+/* Seu Universo */
+.su-card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:240px;border-radius:18px;overflow:hidden;text-decoration:none;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.10);transition:transform .2s,box-shadow .2s}
+.su-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.16)}
+.su-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.su-veu{position:absolute;inset:0}
+.su-lupa{position:absolute;top:12px;right:12px;width:56px;height:56px;border-radius:50%;border:4px solid rgba(255,255,255,.9);background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:26px}
+.su-txt{position:relative;padding:18px;display:flex;flex-direction:column;gap:4px}
+.su-tit{font-size:1.15rem;font-weight:800;line-height:1.15;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+.su-desc{font-size:.78rem;opacity:.95;line-height:1.35;text-shadow:0 1px 4px rgba(0,0,0,.3)}
+.su-btn{align-self:flex-start;margin-top:6px;background:#fff;color:${COR.navy};font-weight:800;font-size:.75rem;padding:6px 14px;border-radius:999px}
+.hx-pravoce{margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-radius:16px;padding:20px 24px;background:${COR.navy};color:#fff;text-decoration:none;transition:transform .2s}
+.hx-pravoce:hover{transform:translateY(-3px)}
+.hx-pravoce b{font-size:1.05rem}
+.hx-pravoce small{display:block;font-size:.82rem;color:#cbd5e1;margin-top:2px}
+.hx-pravoce span.btn{background:${COR.amber};color:#fff;font-weight:800;font-size:.8rem;padding:9px 16px;border-radius:999px;white-space:nowrap}
+
+/* Sabores + Com a Palavra */
+.hx-dupla{display:grid;grid-template-columns:7fr 5fr;gap:24px;align-items:stretch;margin-bottom:40px}
+.hx-sab-lista{display:flex;flex-direction:column;gap:16px}
+.hx-sab{display:flex;background:#fff;border:1px solid ${COR.linha};border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;transition:box-shadow .25s}
+.hx-sab:hover{box-shadow:0 10px 26px rgba(15,23,42,.10)}
+.hx-sab-foto{width:40%;flex-shrink:0;position:relative;min-height:180px;background:#b45309;overflow:hidden}
+.hx-sab-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.hx-sab:hover .hx-sab-foto img{transform:scale(1.05)}
+.hx-sab-foto span{position:absolute;top:10px;left:10px;background:rgba(15,23,42,.88);color:#fff;font-size:.7rem;font-weight:700;padding:4px 9px;border-radius:8px}
+.hx-sab-txt{padding:18px;display:flex;flex-direction:column;gap:6px}
+.hx-sab-txt small{font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:${COR.orange}}
+.hx-sab-txt h3{margin:0;font-size:1.1rem;font-weight:800;color:${COR.navy};line-height:1.3}
+.hx-sab-txt p{margin:0;font-size:.85rem;color:#475569;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:italic}
+.hx-sab-txt b{margin-top:auto;font-size:.85rem;color:${COR.navy}}
+.hx-palavra{background:${COR.cream};border:1px solid #fde68a;border-radius:18px;padding:28px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;color:inherit}
+.hx-palavra-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(120,53,15,.12);padding-bottom:12px;margin-bottom:16px;font-size:.7rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#92400e}
+.hx-palavra img{width:100%;height:170px;object-fit:cover;border-radius:12px;margin-bottom:16px}
+.hx-palavra h3{font-size:1.65rem;font-weight:700;line-height:1.25;margin:0 0 12px;color:${COR.navy}}
+.hx-palavra p{font-size:.95rem;color:#44403c;line-height:1.65;margin:0;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.hx-palavra-pe{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid rgba(120,53,15,.12);margin-top:22px;padding-top:16px}
+.hx-palavra-pe small{font-size:.78rem;color:${COR.cinza}}
+.hx-palavra-pe small b{display:block;color:${COR.navy}}
+.hx-palavra-pe span{background:${COR.navy};color:#fff;font-size:.82rem;font-weight:700;padding:10px 16px;border-radius:12px;white-space:nowrap}
+
+/* Faixa de confiança */
+.hx-confia{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border:1px solid ${COR.linha};border-radius:18px;padding:26px;margin:8px 0 10px}
+.hx-confia > div{display:flex;gap:14px;align-items:flex-start;padding:0 20px}
+.hx-confia > div + div{border-left:1px solid #f1f5f9}
+.hx-confia i{font-style:normal;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:1.2rem;flex-shrink:0}
+.hx-confia h3{margin:0;font-size:.9rem;font-weight:800;color:${COR.navy}}
+.hx-confia p{margin:4px 0 0;font-size:.82rem;color:#475569;line-height:1.5}
+
+@media (max-width:900px){
+  .hx-nav{display:none}
+  .hx-cta{margin-left:auto}
+  .hx-hero,.hx-dupla,.hx-ajuda{grid-template-columns:1fr}
+  .hx-confia{grid-template-columns:1fr;gap:18px}
+  .hx-confia > div{padding:0}
+  .hx-confia > div + div{border-left:none;border-top:1px solid #f1f5f9;padding-top:18px}
+}
+@media (max-width:640px){
+  .hx-logo small{display:none}
+  .hx-cta{padding:8px 12px;font-size:.75rem}
+  .hx-cp-hero{min-height:320px}
+  .hx-cp-hero h2{font-size:1.45rem}
+  .hx-cp-hero > div{padding:22px}
+  .hx-sec-topo h2,.hx-ajuda h2{font-size:1.35rem}
+  .hx-sab{flex-direction:column}
+  .hx-sab-foto{width:100%;min-height:170px}
+  .hx-pravoce{flex-direction:column;align-items:flex-start}
+  .hx-palavra{padding:22px}
+  .hx-palavra h3{font-size:1.35rem}
+}
+`;
+
+// Título de seção no padrão novo (sobretítulo âmbar + título + link "Ver todos")
+function TituloSecao({ eyebrow, titulo, sub, href, link }: { eyebrow?: string; titulo: string; sub?: string; href?: string; link?: string }) {
+  return (
+    <div className="hx-sec-topo">
+      <div>
+        {eyebrow && <div className="hx-eyebrow">{eyebrow}</div>}
+        <h2>{titulo}</h2>
+        {sub && <div className="hx-sub">{sub}</div>}
+      </div>
+      {href && <a href={href} className="hx-link">{link || 'Ver todos →'}</a>}
+    </div>
+  );
+}
 
 // ─── VITRINES ──────────────────────────────────────────────────────────────
 const PAGINAS_PRODUTOS = [
@@ -37,111 +200,61 @@ const TEMA_DA_PAGINA: Record<string, string> = {
   '/mercado': 'mercado',
 };
 
-// ─── NEWSLETTER ───────────────────────────────────────────────────────────
-function BannerNewsletter() {
-  return (
-    <>
-      <style>{`
-        .bn-wrap {
-          background: linear-gradient(135deg, #7c3aed, #a855f7);
-          border-radius: 14px; padding: 20px 24px;
-          display: flex; align-items: center; justify-content: space-between;
-          gap: 24px; box-shadow: 0 4px 16px rgba(124,58,237,0.25);
-          box-sizing: border-box; width: 100%;
-        }
-        .bn-left { display: flex; align-items: center; gap: 14px; }
-        .bn-icon { font-size: 2rem; line-height: 1; }
-        .bn-title { font-weight: 800; font-size: 1.05rem; color: #fff; }
-        .bn-sub { font-size: 0.8rem; color: #e9d5ff; margin-top: 2px; }
-        .bn-cats {
-          background-color: rgba(255,255,255,0.15); border-radius: 10px;
-          width: 128px; padding: 10px 20px; font-size: 0.8rem; color: #f3e8ff;
-          line-height: 1.8; flex-shrink: 0; white-space: nowrap;
-          box-sizing: border-box; text-align: center;
-        }
-        @media (max-width: 640px) {
-          .bn-wrap { flex-direction: column; align-items: flex-start; gap: 14px; padding: 18px 20px; }
-          .bn-cats { width: 100%; padding: 8px 12px; }
-        }
-      `}</style>
-      <div className="bn-wrap">
-        <div className="bn-left">
-          <div className="bn-icon">📧✨</div>
-          <div>
-            <div className="bn-title">Monte sua lista e receba no e-mail</div>
-            <div className="bn-sub">Passeie pelas vitrines, toque em <b>+ Lista</b> nos produtos de que gostar e receba os links no seu e-mail.</div>
-          </div>
-        </div>
-        <div className="bn-cats">🏠🍷👔🧴🛒👶</div>
-      </div>
-    </>
-  );
-}
+// Atalhos (pílulas) logo abaixo da primeira dobra
+const ATALHOS: { href: string; label: string; classe?: string }[] = [
+  { href: '/oferta-do-dia', label: '🔥 Oferta do Dia', classe: 'forte' },
+  { href: '/monte-seu-ambiente', label: '🏠 Ambiente' },
+  { href: '/monte-seu-momento', label: '🍷 Momento' },
+  { href: '/vista-se', label: '👔 Vista-se' },
+  { href: '/vista-seu-filho', label: '👶 Vista seu Filho' },
+  { href: '/beleza', label: '🧴 Beleza' },
+  { href: '/mercado', label: '🛒 Mercado' },
+  { href: '/pra-voce', label: '🎧 Pra você' },
+  { href: '/parcelado', label: '💳 Parcelado' },
+  { href: '/cupons', label: '🏷️ Cupons' },
+  { href: '/lupa-me-ajuda', label: '🎁 Lupa, me ajuda?', classe: 'amber' },
+];
 
-// ─── LUPA PRA VOCÊ ────────────────────────────────────────────────────────
-function BannerPraVoce() {
-  const c = TEMAS.pravoce?.cores || ['#EEF8FA', '#0E7490', '#164E63', '#F59E0B', '#D5EFF4', '#082F3A'];
+// ─── LISTA NO E-MAIL (lado direito da primeira dobra) ─────────────────────
+function CaixaLista() {
   return (
-    <a href="/pra-voce" className="bp-wrap" style={{ background: `linear-gradient(135deg, ${c[1]}, ${c[2]})` }}>
-      <style>{`
-        .bp-wrap { border-radius: 14px; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between;
-          gap: 24px; width: 100%; box-sizing: border-box; text-decoration: none; color: #fff;
-          box-shadow: 0 4px 16px rgba(14,116,144,0.25); transition: transform .2s; }
-        .bp-wrap:hover { transform: translateY(-3px); }
-        .bp-left { display: flex; align-items: center; gap: 14px; }
-        .bp-icon { font-size: 2rem; line-height: 1; }
-        .bp-title { font-weight: 800; font-size: 1.05rem; }
-        .bp-sub { font-size: 0.8rem; opacity: .9; margin-top: 2px; }
-        .bp-dir { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
-        .bp-emojis { font-size: 1.3rem; letter-spacing: 4px; }
-        .bp-btn { font-weight: 800; font-size: .8rem; padding: 8px 16px; border-radius: 999px; white-space: nowrap; }
-        @media (max-width: 640px) {
-          .bp-wrap { flex-direction: column; align-items: flex-start; gap: 14px; padding: 18px 20px; }
-          .bp-emojis { display: none; }
-        }
-      `}</style>
-      <div className="bp-left">
-        <div className="bp-icon">🎧</div>
+    <aside className="hx-lista">
+      <div className="hx-lista-top">
+        <div className="hx-lista-ico">📧</div>
         <div>
-          <div className="bp-title">Lupa pra você</div>
-          <div className="bp-sub">Trabalhar e estudar, ler e refletir, mexer o corpo e ficar conectado: ofertas lupadas de perto.</div>
+          <span className="hx-tag-verde">Grátis</span>
+          <div style={{ fontSize: '.75rem', color: COR.cinza, marginTop: '4px', fontWeight: 600 }}>Exclusivo Com a Lupa</div>
         </div>
       </div>
-      <div className="bp-dir">
-        <span className="bp-emojis" aria-hidden="true">💻📚👟📱</span>
-        <span className="bp-btn" style={{ background: c[3], color: c[5] }}>Ver ofertas →</span>
-      </div>
-    </a>
+      <h2>Monte sua lista e receba no e-mail</h2>
+      <p>Passeie pelas vitrines, toque em <b>+ Lista</b> nos produtos de que gostar e receba os links no seu e-mail.</p>
+      <ul>
+        <li>Produtos de todas as vitrines</li>
+        <li>Os links chegam prontos no e-mail</li>
+      </ul>
+      <a href="#universo" className="hx-btn-verde">🛍 Começar pelas vitrines</a>
+    </aside>
   );
 }
 
 // ─── LUPA, ME AJUDA? ──────────────────────────────────────────────────────
 function BannerLupaAjuda() {
   return (
-    <a href="/lupa-me-ajuda" className="bla-wrap">
-      <style>{`
-        .bla-wrap { border-radius: 14px; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between;
-          gap: 24px; width: 100%; box-sizing: border-box; text-decoration: none; color: #fff; margin-bottom: 28px;
-          background: linear-gradient(135deg, #5B3E96, #3B2468); box-shadow: 0 4px 16px rgba(91,62,150,0.3); transition: transform .2s; }
-        .bla-wrap:hover { transform: translateY(-3px); }
-        .bla-left { display: flex; align-items: center; gap: 14px; }
-        .bla-icon { font-size: 2rem; line-height: 1; }
-        .bla-title { font-weight: 800; font-size: 1.1rem; }
-        .bla-sub { font-size: 0.82rem; opacity: .92; margin-top: 2px; }
-        .bla-btn { font-weight: 800; font-size: .82rem; padding: 9px 18px; border-radius: 999px; white-space: nowrap;
-          background: #F5C518; color: #2B1A4A; flex-shrink: 0; }
-        @media (max-width: 640px) {
-          .bla-wrap { flex-direction: column; align-items: flex-start; gap: 14px; padding: 18px 20px; }
-        }
-      `}</style>
-      <div className="bla-left">
-        <div className="bla-icon">🔍</div>
-        <div>
-          <div className="bla-title">Lupa, me ajuda?</div>
-          <div className="bla-sub">Responda 4 perguntas e receba sugestões de presente com o porquê de cada uma.</div>
+    <a href="/lupa-me-ajuda" className="hx-ajuda">
+      <div>
+        <div className="hx-eyebrow">Uma sugestão mais humana</div>
+        <h2>Lupa, me ajuda?</h2>
+        <p>Responda 4 perguntas e receba sugestões de presente com o porquê de cada uma.</p>
+        <span className="hx-btn-amber">Começar →</span>
+      </div>
+      <div className="hx-ajuda-card" aria-hidden="true">
+        <small>EXEMPLO DE PERGUNTA</small>
+        <h3>Para quem é o presente?</h3>
+        <div className="hx-ajuda-ops">
+          <span>Para alguém especial</span><span>Para a família</span>
+          <span>Para uma criança</span><span>Para mim</span>
         </div>
       </div>
-      <span className="bla-btn">Começar →</span>
     </a>
   );
 }
@@ -149,41 +262,8 @@ function BannerLupaAjuda() {
 // ─── SEU UNIVERSO — carrossel de vitrines ─────────────────────────────────
 function GridPaginasProdutos() {
   return (
-    <section style={{ marginBottom: '32px' }}>
-      <style>{`
-        .su-card { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 240px;
-          border-radius: 18px; overflow: hidden; text-decoration: none; color: #fff;
-          box-shadow: 0 6px 20px rgba(0,0,0,.12); transition: transform .2s, box-shadow .2s; }
-        .su-card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(0,0,0,.18); }
-        .su-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-        .su-veu { position: absolute; inset: 0; }
-        .su-lupa { position: absolute; top: 12px; right: 12px; width: 62px; height: 62px; border-radius: 50%;
-          border: 4px solid rgba(255,255,255,.9); background: rgba(255,255,255,.2); display: grid; place-items: center; font-size: 30px; }
-        .su-lupa::after { content: ''; position: absolute; width: 8px; height: 24px; border-radius: 6px; right: -6px; bottom: -16px;
-          transform: rotate(-45deg); background: var(--su-ink); }
-        .su-txt { position: relative; padding: 18px; display: flex; flex-direction: column; gap: 4px; }
-        .su-tit { font-size: 1.15rem; font-weight: 800; line-height: 1.15; text-shadow: 0 1px 6px rgba(0,0,0,.25); }
-        .su-desc { font-size: .78rem; opacity: .95; line-height: 1.35; text-shadow: 0 1px 4px rgba(0,0,0,.3); }
-        .su-btn { align-self: flex-start; margin-top: 6px; background: var(--su-3); color: var(--su-ink);
-          font-weight: 800; font-size: .75rem; padding: 6px 14px; border-radius: 999px; }
-        @media (max-width: 640px) {
-          .su-card { min-height: 220px; }
-          .su-tit { font-size: 1.05rem; }
-          .su-lupa { width: 52px; height: 52px; font-size: 24px; }
-        }
-      `}</style>
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-        <div style={{ width: '4px', height: '28px', backgroundColor: '#dc2626', borderRadius: '2px' }} />
-        <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#111827', margin: 0 }}>Seu Universo</h2>
-        <span style={{ fontSize: '0.75rem', color: '#9ca3af', fontWeight: 500, marginLeft: '4px' }}>
-          ambiente, moda, beleza e mais...
-        </span>
-      </div>
-
-      <div style={{ marginBottom: '18px' }}>
-        <BannerNewsletter />
-      </div>
+    <section className="hx-sec" id="universo" style={{ scrollMarginTop: '90px' }}>
+      <TituloSecao eyebrow="Vitrines" titulo="Seu Universo" sub="Ambiente, moda, beleza e mais..." />
 
       <Carrossel
         itens={PAGINAS_PRODUTOS}
@@ -196,7 +276,7 @@ function GridPaginasProdutos() {
           if (!T) return null;
           const c = T.cores;
           return (
-            <a href={p.href} className="su-card" style={{ background: c[1], ['--su-3' as any]: c[3], ['--su-ink' as any]: c[5] }}>
+            <a href={p.href} className="su-card" style={{ background: c[1] }}>
               <img className="su-foto" src={p.imagem} alt=""
                 onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
               <div className="su-veu" style={{ background: `linear-gradient(160deg, ${c[1]}cc 0%, ${c[2]}f2 75%)` }} />
@@ -211,9 +291,13 @@ function GridPaginasProdutos() {
         }}
       />
 
-      <div style={{ marginTop: '22px' }}>
-        <BannerPraVoce />
-      </div>
+      <a href="/pra-voce" className="hx-pravoce">
+        <div>
+          <b>🎧 Lupa pra você</b>
+          <small>Trabalhar e estudar, ler e refletir, mexer o corpo e ficar conectado: ofertas lupadas de perto.</small>
+        </div>
+        <span className="btn">Ver ofertas →</span>
+      </a>
     </section>
   );
 }
@@ -231,23 +315,23 @@ function AdBannerRotating({ ads }: { ads: AdItem[] }) {
   return (
     <div style={{ position: 'relative' }}>
       <a href={ad.link} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', display: 'block' }}>
-        <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #e5e7eb', backgroundColor: '#fff', boxShadow: '0 2px 6px rgba(0,0,0,0.06)' }}>
+        <div style={{ borderRadius: '16px', overflow: 'hidden', border: `1px solid ${COR.linha}`, backgroundColor: '#fff' }}>
           <div style={{ width: '100%', maxHeight: '120px', overflow: 'hidden' }}>
             <img src={ad.image} alt={ad.text} style={{ width: '100%', height: '120px', objectFit: 'cover' }} />
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 20px', gap: '16px', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '0.7rem', color: '#9ca3af', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Publicidade</span>
-              <span style={{ color: '#374151', fontSize: '0.9rem', fontWeight: 500 }}>{ad.text}</span>
+              <span style={{ fontSize: '0.7rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Publicidade</span>
+              <span style={{ color: '#334155', fontSize: '0.9rem', fontWeight: 500 }}>{ad.text}</span>
             </div>
-            <span style={{ backgroundColor: '#2563eb', color: '#fff', padding: '6px 16px', borderRadius: '6px', fontSize: '0.85rem', fontWeight: 600, whiteSpace: 'nowrap' }}>{ad.cta} →</span>
+            <span style={{ backgroundColor: COR.navy, color: '#fff', padding: '7px 16px', borderRadius: '10px', fontSize: '0.85rem', fontWeight: 700, whiteSpace: 'nowrap' }}>{ad.cta} →</span>
           </div>
         </div>
       </a>
       {ads.length > 1 && (
         <div style={{ display: 'flex', justifyContent: 'center', gap: '6px', marginTop: '8px' }}>
           {ads.map((_, i) => (
-            <button key={i} onClick={() => setCurrent(i)} style={{ width: '8px', height: '8px', borderRadius: '50%', border: 'none', backgroundColor: i === current ? '#2563eb' : '#d1d5db', cursor: 'pointer', padding: 0 }} />
+            <button key={i} onClick={() => setCurrent(i)} aria-label={`Anúncio ${i + 1}`} style={{ width: '8px', height: '8px', borderRadius: '50%', border: 'none', backgroundColor: i === current ? COR.amber : '#cbd5e1', cursor: 'pointer', padding: 0 }} />
           ))}
         </div>
       )}
@@ -286,13 +370,8 @@ function EditorialSection({ items }: { items: EditorialItem[] }) {
   const color = (cat?: string) => CATEGORY_COLORS[cat || ''] || '#be185d';
 
   return (
-    <section style={{ marginBottom: '32px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px', flexWrap: 'wrap' }}>
-        <div style={{ width: '4px', height: '28px', backgroundColor: '#be185d', borderRadius: '2px' }} />
-        <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#111827', margin: 0 }}>Análises Editoriais</h2>
-        <span style={{ fontSize: '0.75rem', color: '#9ca3af', fontWeight: 500, marginLeft: '4px' }}>por Adilson Costa - Psicanalista</span>
-        <a href="/arquivo-editorial" style={{ marginLeft: 'auto', fontSize: '0.8rem', color: '#be185d', fontWeight: 600, textDecoration: 'none' }}>Ver todas →</a>
-      </div>
+    <section className="hx-sec">
+      <TituloSecao eyebrow="Por Adilson Costa · Psicanalista" titulo="Análises Editoriais" href="/arquivo-editorial" link="Ver todas →" />
 
       <Carrossel
         itens={items}
@@ -300,24 +379,24 @@ function EditorialSection({ items }: { items: EditorialItem[] }) {
         gap={14}
         ariaLabel="Análises editoriais"
         renderItem={(item) => (
-          <div style={{ backgroundColor: '#fff', borderRadius: '14px', border: '1px solid #e5e7eb', padding: '22px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', borderLeft: `5px solid ${color(item.category)}`, display: 'flex', flexDirection: 'column', height: '100%', boxSizing: 'border-box' }}>
+          <div style={{ backgroundColor: '#fff', borderRadius: '16px', border: `1px solid ${COR.linha}`, padding: '22px', borderLeft: `5px solid ${color(item.category)}`, display: 'flex', flexDirection: 'column', height: '100%', boxSizing: 'border-box' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px', flexWrap: 'wrap' }}>
               {item.category && (
                 <span style={{ backgroundColor: color(item.category), color: '#fff', fontSize: '0.7rem', fontWeight: 700, padding: '3px 10px', borderRadius: '20px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{item.category}</span>
               )}
-              <small style={{ color: '#9ca3af', fontSize: '0.76rem' }}>
+              <small style={{ color: '#94a3b8', fontSize: '0.76rem' }}>
                 {new Date(item.publishedAt).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}
               </small>
             </div>
-            <h3 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#111827', margin: '0 0 10px', lineHeight: 1.35, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{item.title}</h3>
-            <div style={{ fontSize: '0.86rem', color: '#4b5563', overflow: 'hidden', maxHeight: '110px', maskImage: 'linear-gradient(to bottom, black 45%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, black 45%, transparent 100%)' }}>
+            <h3 style={{ fontSize: '1.08rem', fontWeight: 800, color: COR.navy, margin: '0 0 10px', lineHeight: 1.35, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{item.title}</h3>
+            <div style={{ fontSize: '0.86rem', color: '#475569', overflow: 'hidden', maxHeight: '110px', maskImage: 'linear-gradient(to bottom, black 45%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, black 45%, transparent 100%)' }}>
               {renderAnalysis(item.analysis)}
             </div>
             <div style={{ marginTop: 'auto', paddingTop: '14px', display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
-              <button onClick={() => setAberto(item)} style={{ backgroundColor: color(item.category), border: 'none', color: '#fff', padding: '7px 14px', borderRadius: '6px', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}>
+              <button onClick={() => setAberto(item)} style={{ backgroundColor: COR.navy, border: 'none', color: '#fff', padding: '9px 16px', borderRadius: '10px', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}>
                 Ler análise →
               </button>
-              <a href={item.link} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.8rem', color: '#9ca3af', textDecoration: 'none' }}>Notícia original ↗</a>
+              <a href={item.link} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.8rem', color: '#94a3b8', textDecoration: 'none' }}>Notícia original ↗</a>
             </div>
           </div>
         )}
@@ -325,21 +404,21 @@ function EditorialSection({ items }: { items: EditorialItem[] }) {
 
       {aberto && (
         <div role="dialog" aria-modal="true" aria-label={aberto.title} onClick={() => setAberto(null)}
-          style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.55)', zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+          style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(4px)', zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
           <div onClick={e => e.stopPropagation()}
-            style={{ backgroundColor: '#fff', borderRadius: '16px', maxWidth: '720px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxSizing: 'border-box', borderTop: `6px solid ${color(aberto.category)}` }}>
+            style={{ backgroundColor: COR.cream, borderRadius: '18px', maxWidth: '720px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '26px', boxSizing: 'border-box', borderTop: `6px solid ${color(aberto.category)}` }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px', flexWrap: 'wrap' }}>
               {aberto.category && (
                 <span style={{ backgroundColor: color(aberto.category), color: '#fff', fontSize: '0.72rem', fontWeight: 700, padding: '3px 10px', borderRadius: '20px', textTransform: 'uppercase' }}>{aberto.category}</span>
               )}
-              <small style={{ color: '#9ca3af' }}>{new Date(aberto.publishedAt).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}</small>
-              <button onClick={() => setAberto(null)} aria-label="Fechar" style={{ marginLeft: 'auto', border: 'none', background: 'none', fontSize: '1.4rem', cursor: 'pointer', color: '#6b7280' }}>✕</button>
+              <small style={{ color: '#94a3b8' }}>{new Date(aberto.publishedAt).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}</small>
+              <button onClick={() => setAberto(null)} aria-label="Fechar" style={{ marginLeft: 'auto', border: 'none', background: 'none', fontSize: '1.4rem', cursor: 'pointer', color: COR.cinza }}>✕</button>
             </div>
-            <h3 style={{ fontSize: '1.3rem', fontWeight: 800, color: '#111827', margin: '0 0 16px', lineHeight: 1.35 }}>{aberto.title}</h3>
-            <div style={{ fontSize: '0.95rem', color: '#374151' }}>{renderAnalysis(aberto.analysis)}</div>
+            <h3 className="hx-serif" style={{ fontSize: '1.5rem', fontWeight: 700, color: COR.navy, margin: '0 0 16px', lineHeight: 1.3 }}>{aberto.title}</h3>
+            <div style={{ fontSize: '0.95rem', color: '#334155' }}>{renderAnalysis(aberto.analysis)}</div>
             <div style={{ marginTop: '18px', display: 'flex', gap: '14px', alignItems: 'center', flexWrap: 'wrap' }}>
               <a href={aberto.link} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.85rem', color: color(aberto.category), fontWeight: 700, textDecoration: 'none' }}>Ver notícia original ↗</a>
-              <span style={{ fontSize: '0.8rem', color: '#9ca3af' }}>por Adilson Costa - Psicanalista</span>
+              <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>por Adilson Costa - Psicanalista</span>
             </div>
           </div>
         </div>
@@ -348,15 +427,80 @@ function EditorialSection({ items }: { items: EditorialItem[] }) {
   );
 }
 
-// ─── SABORES ──────────────────────────────────────────────────────────────
-function SaboresCardExpanded({ item }: { item: SaboresItem }) {
-  return (
-    <button
-      onClick={() => window.open(`/sabores/${item.id}`, '_blank')}
-      style={{ backgroundColor: '#b45309', color: '#fff', border: 'none', padding: '9px 20px', borderRadius: '8px', fontWeight: 700, fontSize: '0.88rem', cursor: 'pointer' }}>
-      {item.cta}
-    </button>
+// ─── SABORES & DESTINOS (1 receita + 1 roteiro) + COM A PALAVRA ───────────
+// tira a seta do fim do texto do botão (o card já coloca uma)
+const semSeta = (t?: string) => (t || '').replace(/[\s→]+$/, '');
+const reais = (v: number) => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function SaboresEPalavra({ sabores, viagem, palavra }: { sabores: SaboresItem[]; viagem?: any; palavra?: any }) {
+  // 1 Sabores + 1 roteiro; sem roteiro em destaque, mostra 2 Sabores
+  const receitas = sabores.slice(0, viagem ? 1 : 2);
+  if (!receitas.length && !viagem && !palavra) return null;
+
+  const blocoSabores = (receitas.length > 0 || viagem) && (
+    <div>
+      <TituloSecao eyebrow="Por Adilson Costa" titulo="Sabores & Destinos" href="/arquivo-sabores" />
+      <div className="hx-sab-lista">
+        {receitas.map(item => (
+          <a key={item.id} href={`/sabores/${item.id}`} className="hx-sab">
+            <div className="hx-sab-foto">
+              {item.imageUrl && <img src={item.imageUrl} alt={item.prato} loading="lazy" />}
+              <span>🍽 {item.destino}</span>
+            </div>
+            <div className="hx-sab-txt">
+              <small>🍳 Sabores & Destinos</small>
+              <h3>{item.prato}</h3>
+              <p>{item.intro}</p>
+              <b>{semSeta(item.cta) || 'Ver receita'} →</b>
+            </div>
+          </a>
+        ))}
+
+        {viagem && (
+          <a href={`/viagem/${viagem.slug}`} className="hx-sab">
+            <div className="hx-sab-foto" style={{ background: '#0f766e' }}>
+              {viagem.imagem && <img src={viagem.imagem} alt={viagem.titulo} loading="lazy" />}
+              <span style={{ background: 'rgba(4,120,87,.92)' }}>✈️ {viagem.duracao || 'Roteiro'}</span>
+            </div>
+            <div className="hx-sab-txt">
+              <small style={{ color: '#047857' }}>🧭 Destinos & Roteiros{viagem.destino ? ` · ${viagem.destino}` : ''}</small>
+              <h3>{viagem.titulo}</h3>
+              {viagem.descricaoCurta && <p style={{ fontStyle: 'normal' }}>{viagem.descricaoCurta}</p>}
+              <b style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap' }}>
+                <span>Ver roteiro completo →</span>
+                {viagem.precoBase > 0 && <span style={{ fontSize: '.78rem', color: '#047857' }}>a partir de {reais(viagem.precoBase)}</span>}
+              </b>
+            </div>
+          </a>
+        )}
+      </div>
+      {viagem && (
+        <div style={{ textAlign: 'right', marginTop: '10px' }}>
+          <a href="/viagens" className="hx-link" style={{ color: '#047857' }}>Ver todos os roteiros →</a>
+        </div>
+      )}
+    </div>
   );
+
+  const blocoPalavra = palavra && (
+    <a href={`/compalavra/${palavra.slug}`} className="hx-palavra">
+      <div>
+        <div className="hx-palavra-top"><span>Com a Palavra · Coluna</span><span>✍️</span></div>
+        {palavra.imagem && <img src={palavra.imagem} alt={palavra.titulo} loading="lazy" />}
+        <h3 className="hx-serif">{palavra.titulo}</h3>
+        {palavra.resumo && <p className="hx-serif" style={{ fontStyle: 'italic' }}>{palavra.resumo}</p>}
+      </div>
+      <div className="hx-palavra-pe">
+        <small><b>Adilson Costa</b>Psicanalista</small>
+        <span>Ler coluna completa →</span>
+      </div>
+    </a>
+  );
+
+  if (blocoSabores && blocoPalavra) {
+    return <section className="hx-dupla">{blocoSabores}{blocoPalavra}</section>;
+  }
+  return <section className="hx-sec">{blocoSabores || blocoPalavra}</section>;
 }
 
 // ─── CARD DE NOTÍCIA ──────────────────────────────────────────────────────
@@ -366,9 +510,9 @@ function NewsCard({ item }: { item: FeedItem }) {
   const linkNoticia = `/noticia?url=${encodeURIComponent(item.link ?? '#')}&titulo=${encodeURIComponent(item.title ?? '')}&categoria=${encodeURIComponent(item.category ?? '')}&cor=${encodeURIComponent((item.categoryColor ?? '#2563eb').replace('#', ''))}&snippet=${encodeURIComponent(item.contentSnippet ?? '')}`;
 
   return (
-    <article style={{ backgroundColor: '#fff', borderRadius: '12px', overflow: 'hidden', border: '1px solid #e5e7eb', display: 'flex', flexDirection: 'column', boxShadow: '0 2px 6px rgba(0,0,0,0.05)', height: '100%' }}>
+    <article style={{ backgroundColor: '#fff', borderRadius: '16px', overflow: 'hidden', border: `1px solid ${COR.linha}`, display: 'flex', flexDirection: 'column', height: '100%' }}>
       {showImage && (
-        <div style={{ height: '180px', overflow: 'hidden', backgroundColor: '#f3f4f6' }}>
+        <div style={{ height: '180px', overflow: 'hidden', backgroundColor: '#f1f5f9' }}>
           <img src={item.imageUrl!} alt={item.title || ''} onError={() => setImgError(true)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         </div>
       )}
@@ -377,18 +521,18 @@ function NewsCard({ item }: { item: FeedItem }) {
           <span style={{ backgroundColor: item.categoryColor || '#2563eb', color: '#fff', fontSize: '0.72rem', fontWeight: 700, padding: '3px 10px', borderRadius: '20px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{item.category}</span>
         </div>
         <h2 style={{ fontSize: '1.02rem', margin: '0 0 8px', lineHeight: 1.4, fontWeight: 700, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-          <a href={linkNoticia} style={{ color: '#1f2937', textDecoration: 'none' }}>{item.title}</a>
+          <a href={linkNoticia} style={{ color: COR.navy, textDecoration: 'none' }}>{item.title}</a>
         </h2>
         {item.pubDate && (
-          <small style={{ color: '#9ca3af', display: 'block', marginBottom: '10px', fontSize: '0.78rem' }}>
+          <small style={{ color: '#94a3b8', display: 'block', marginBottom: '10px', fontSize: '0.78rem' }}>
             📅 {new Date(item.pubDate).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
           </small>
         )}
         {item.contentSnippet && (
-          <p style={{ color: '#4b5563', margin: '0 0 16px', fontSize: '0.875rem', lineHeight: '1.55', display: '-webkit-box', WebkitLineClamp: showImage ? 3 : 6, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{item.contentSnippet}</p>
+          <p style={{ color: '#475569', margin: '0 0 16px', fontSize: '0.875rem', lineHeight: '1.55', display: '-webkit-box', WebkitLineClamp: showImage ? 3 : 6, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{item.contentSnippet}</p>
         )}
-        <div style={{ marginTop: 'auto', paddingTop: '10px', borderTop: '1px solid #f3f4f6' }}>
-          <a href={linkNoticia} style={{ color: item.categoryColor || '#2563eb', fontWeight: 600, fontSize: '0.85rem', textDecoration: 'none' }}>Ler matéria completa →</a>
+        <div style={{ marginTop: 'auto', paddingTop: '10px', borderTop: '1px solid #f1f5f9' }}>
+          <a href={linkNoticia} style={{ color: item.categoryColor || '#2563eb', fontWeight: 700, fontSize: '0.85rem', textDecoration: 'none' }}>Ler matéria completa →</a>
         </div>
       </div>
     </article>
@@ -414,162 +558,147 @@ export default function NewsClient({ posts, ads, editorial, sabores, artigosProd
   const filtered = active === 'Todas' ? safePosts : safePosts.filter(p => p.category === active);
   const filteredHome = filtered.slice(0, 6);
 
-  return (
-    <main style={{ maxWidth: '1060px', margin: '0 auto', padding: '30px 20px', fontFamily: 'system-ui, -apple-system, sans-serif', backgroundColor: '#f9fafb', minHeight: '100vh' }}>
+  const temBanner = !!(bannerSlides && bannerSlides.length > 0);
 
-      <header style={{ backgroundColor: '#fff', padding: '24px', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.06)', marginBottom: '16px', borderTop: '6px solid #2563eb' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-          <div>
-            <h1 style={{ fontSize: '2.1rem', color: '#111827', margin: 0, fontWeight: 800, display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#5B3E96" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0 }}>
-                <circle cx="10.5" cy="10.5" r="6.5" />
-                <line x1="15.5" y1="15.5" x2="21" y2="21" />
+  return (
+    <div className="hx">
+      <style>{CSS_HOME}</style>
+
+      {/* 1. Cabeçalho fixo */}
+      <header className="hx-head">
+        <div className="hx-wrap hx-head-in">
+          <a href="/" className="hx-logo">
+            <span className="hx-logo-box" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" strokeWidth="2.6" strokeLinecap="round">
+                <circle cx="10.5" cy="10.5" r="6.5" /><line x1="15.5" y1="15.5" x2="21" y2="21" />
               </svg>
-              Com a Lupa
-            </h1>
-            <p style={{ color: '#6b7280', fontSize: '0.95rem', margin: '6px 0 0' }}>Notícias e ofertas vistas de perto</p>
-          </div>
-          <a href="/ofertas-todas" style={{ backgroundColor: '#dc2626', color: '#fff', padding: '10px 20px', borderRadius: '999px', fontSize: '0.9rem', fontWeight: 800, textDecoration: 'none', whiteSpace: 'nowrap' }}>🛍 Todas as ofertas →</a>
+            </span>
+            <div>
+              <h1>Com a <b>Lupa</b></h1>
+              <small>Notícias e ofertas vistas de perto</small>
+            </div>
+          </a>
+          <nav className="hx-nav" aria-label="Navegação principal">
+            <a href="/ofertas-selecionadas">Ofertas</a>
+            <a href="/oferta-do-dia">Oferta do Dia</a>
+            <a href="/arquivo-editorial">Editorial</a>
+            <a href="/compalavra">Com a Palavra</a>
+            <a href="/noticias">Notícias</a>
+          </nav>
+          <a href="/ofertas-todas" className="hx-cta">🛍 Todas as ofertas</a>
         </div>
       </header>
 
-      {adsTopo.length > 0 && (
-        <div style={{ marginBottom: '16px' }}>
-          <AdBannerRotating ads={adsTopo} />
-        </div>
-      )}
+      <main className="hx-wrap" style={{ paddingTop: '4px', paddingBottom: '8px' }}>
 
-      {bannerSlides && bannerSlides.length > 0 && (
-        <BannerDestaque tipo="outdoor" posicao="topo" altura="grande" overlay="medio" intervalMs={6000} slides={bannerSlides} />
-      )}
-
-      <OfertasLupadas itens={lupadas || []} />
-
-      <OfertaDestaque />
-
-      <BannerLupaAjuda />
-
-      <GridPaginasProdutos />
-
-
-      {comPalavraDestaque && (
-        <section style={{ marginBottom: '28px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
-            <div style={{ width: '4px', height: '28px', backgroundColor: '#1e3a5f', borderRadius: '2px' }} />
-            <LogoComAPalavra tamanho={24} fundo="claro" />
-            <a href="/compalavra" style={{ marginLeft: 'auto', fontSize: '0.8rem', color: '#1e3a5f', fontWeight: 600, textDecoration: 'none' }}>Ver todos os artigos →</a>
+        {adsTopo.length > 0 && (
+          <div style={{ marginTop: '20px' }}>
+            <AdBannerRotating ads={adsTopo} />
           </div>
-          <a href={`/compalavra/${comPalavraDestaque.slug}`} style={{ textDecoration: 'none', display: 'block' }}>
-            <div style={{ borderRadius: '16px', overflow: 'hidden', border: '1px solid #e5e7eb', boxShadow: '0 4px 16px rgba(0,0,0,0.08)', position: 'relative', backgroundColor: '#fff' }}>
-              <div style={{ height: '300px', overflow: 'hidden', backgroundColor: '#1e3a5f', position: 'relative' }}>
-                {comPalavraDestaque.imagem ? (
-                  <img src={comPalavraDestaque.imagem} alt={comPalavraDestaque.titulo} style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.7 }} />
-                ) : (
-                  <div style={{ width: '100%', height: '100%', background: 'linear-gradient(135deg, #1e3a5f 0%, #0f2340 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <span style={{ fontSize: '5rem' }}>✍️</span>
-                  </div>
-                )}
-                <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '70%', background: 'linear-gradient(to top, rgba(15,25,50,0.95) 0%, transparent 100%)' }} />
-                <span style={{ position: 'absolute', top: '16px', left: '16px', backgroundColor: '#1e3a5f', color: '#f5c518', fontSize: '0.72rem', fontWeight: 700, padding: '4px 12px', borderRadius: '20px', letterSpacing: '1px' }}>✍️ COLUNA · ComAPalavra</span>
-                <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '24px' }}>
-                  <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#fff', margin: '0 0 8px', lineHeight: 1.2 }}>{comPalavraDestaque.titulo}</h3>
-                  {comPalavraDestaque.resumo && (
-                    <p style={{ color: 'rgba(255,255,255,0.85)', fontSize: '0.9rem', margin: '0 0 14px', lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{comPalavraDestaque.resumo}</p>
-                  )}
-                  <div style={{ backgroundColor: '#1e3a5f', color: '#f5c518', padding: '10px 24px', borderRadius: '8px', fontWeight: 700, fontSize: '0.9rem', display: 'inline-block', border: '1px solid #f5c518' }}>Ler artigo →</div>
+        )}
+
+        {/* 2. Primeira dobra: banners (ou Com a Palavra) + lista no e-mail */}
+        <section className="hx-hero" aria-label="Destaques">
+          <div className="hx-hero-main">
+            {temBanner ? (
+              <BannerDestaque tipo="outdoor" posicao="topo" altura="grande" overlay="medio" intervalMs={6000} slides={bannerSlides} />
+            ) : comPalavraDestaque ? (
+              <a href={`/compalavra/${comPalavraDestaque.slug}`} className="hx-cp-hero">
+                {comPalavraDestaque.imagem && <img src={comPalavraDestaque.imagem} alt="" />}
+                <div>
+                  <span className="hx-chip">✍️ Com a Palavra · Coluna</span>
+                  <h2>{comPalavraDestaque.titulo}</h2>
+                  {comPalavraDestaque.resumo && <p>{comPalavraDestaque.resumo}</p>}
+                  <span className="hx-btn-amber">Ler artigo →</span>
                 </div>
-              </div>
-            </div>
-          </a>
-        </section>
-      )}
-
-      <ArtigosProdutoSection artigos={artigosProduto || []} />
-      {viagemDestaque && <ViagemDestaque viagem={viagemDestaque} />}
-
-      {safeSabores.slice(0, 6).length > 0 && (
-        <section style={{ marginBottom: '32px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-            <div style={{ width: '4px', height: '28px', backgroundColor: '#b45309', borderRadius: '2px' }} />
-            <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#111827', margin: 0 }}>Sabores & Destinos</h2>
-            <span style={{ fontSize: '0.75rem', color: '#9ca3af', fontWeight: 500, marginLeft: '4px' }}>por Adilson Costa</span>
-            <a href="/arquivo-sabores" style={{ marginLeft: 'auto', fontSize: '0.8rem', color: '#b45309', fontWeight: 600, textDecoration: 'none' }}>Ver todos →</a>
-          </div>
-
-          <Carrossel
-            itens={safeSabores.slice(0, 6)}
-            slidesVisiveis={{ mobile: 1, tablet: 1, desktop: 1 }}
-            gap={16}
-            ariaLabel="Sabores e Destinos"
-            renderItem={(item) => (
-              <div style={{ borderRadius: '14px', overflow: 'hidden', border: '1px solid #e5e7eb', boxShadow: '0 4px 16px rgba(0,0,0,0.08)', position: 'relative' }}>
-                <div style={{ height: '360px', overflow: 'hidden', backgroundColor: '#f3f4f6', position: 'relative' }}>
-                  {item.imageUrl ? (
-                    <img src={item.imageUrl} alt={item.prato} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  ) : (
-                    <div style={{ width: '100%', height: '100%', background: 'linear-gradient(135deg, #b45309 0%, #92400e 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <span style={{ fontSize: '4rem' }}>🍽</span>
-                    </div>
-                  )}
-                  <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 65%)' }} />
-                  <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '24px' }}>
-                    <div style={{ fontSize: '0.72rem', color: '#fcd34d', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '6px' }}>🍽 Sabores & Destinos · {item.destino}</div>
-                    <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#fff', margin: '0 0 8px', lineHeight: 1.2 }}>{item.prato}</h3>
-                    <p style={{ color: 'rgba(255,255,255,0.88)', fontSize: '0.9rem', margin: '0 0 16px', fontStyle: 'italic', lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{item.intro}</p>
-                    <SaboresCardExpanded item={item} />
-                  </div>
+              </a>
+            ) : (
+              <a href="/ofertas-selecionadas" className="hx-cp-hero">
+                <div>
+                  <span className="hx-chip">🔍 Lupadas da semana</span>
+                  <h2>Ofertas que passaram pela nossa lupa</h2>
+                  <span className="hx-btn-amber">Ver ofertas selecionadas →</span>
                 </div>
-              </div>
+              </a>
             )}
-          />
+          </div>
+          <CaixaLista />
         </section>
-      )}
-      <EditorialSection items={safeEditorial.slice(0, 6)} />
 
-      {/* Notícias */}
-      <section style={{ marginBottom: '8px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-          <div style={{ width: '4px', height: '28px', backgroundColor: '#2563eb', borderRadius: '2px' }} />
-          <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#111827', margin: 0 }}>Últimas Notícias</h2>
-          <a href="/noticias" style={{ marginLeft: 'auto', fontSize: '0.8rem', color: '#2563eb', fontWeight: 600, textDecoration: 'none' }}>Ver todas as notícias →</a>
-        </div>
-
-        <nav style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '20px' }}>
-          {categories.map((cat) => {
-            const feedColor = safePosts.find(p => p.category === cat)?.categoryColor;
-            const isActive = active === cat;
-            return (
-              <button key={cat} onClick={() => setActive(cat)} style={{ padding: '7px 16px', borderRadius: '999px', border: `2px solid ${isActive ? (feedColor || '#2563eb') : '#e5e7eb'}`, backgroundColor: isActive ? (feedColor || '#2563eb') : '#fff', color: isActive ? '#fff' : '#374151', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer', transition: 'all 0.15s' }}>
-                {cat}
-              </button>
-            );
-          })}
+        {/* 3. Atalhos */}
+        <nav className="hx-pilulas" aria-label="Atalhos">
+          {ATALHOS.map(a => (
+            <a key={a.href} href={a.href} className={`hx-pilula ${a.classe || ''}`}>{a.label}</a>
+          ))}
         </nav>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
-          {filteredHome.length === 0 ? (
-            <p style={{ color: '#6b7280' }}>Nenhuma notícia encontrada.</p>
-          ) : (
-            filteredHome.map((item, index) => (
-              <Fragment key={`item-${index}`}>
-                <NewsCard item={item} />
-              </Fragment>
-            ))
-          )}
-        </div>
+        {/* 4. Achados selecionados */}
+        <OfertasLupadas itens={lupadas || []} />
 
-        <div style={{ textAlign: 'center', marginTop: '20px' }}>
-          <a href="/noticias" style={{ display: 'inline-block', backgroundColor: '#fff', color: '#2563eb', border: '2px solid #2563eb', padding: '12px 32px', borderRadius: '8px', fontWeight: 700, fontSize: '0.95rem', textDecoration: 'none' }}>📰 Ver todas as notícias →</a>
-        </div>
-      </section>
+        <OfertaDestaque />
 
-      {adsRodape.length > 0 && (
-        <div style={{ marginTop: '32px' }}>
-          <AdBannerRotating ads={adsRodape} />
-        </div>
-      )}
+        <BannerLupaAjuda />
+
+        <GridPaginasProdutos />
+
+        {/* 5. Sabores & Destinos + Com a Palavra (se o Com a Palavra não estiver no topo) */}
+        <SaboresEPalavra sabores={safeSabores} viagem={viagemDestaque} palavra={temBanner ? comPalavraDestaque : undefined} />
+
+
+        <EditorialSection items={safeEditorial.slice(0, 6)} />
+
+        {/* Notícias */}
+        <section className="hx-sec">
+          <TituloSecao eyebrow="Atualizadas o dia todo" titulo="Últimas Notícias" href="/noticias" link="Ver todas as notícias →" />
+
+          <nav style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '20px' }}>
+            {categories.map((cat) => {
+              const isActive = active === cat;
+              return (
+                <button key={cat} onClick={() => setActive(cat)} style={{ padding: '8px 16px', borderRadius: '999px', border: `1px solid ${isActive ? COR.navy : COR.linha}`, backgroundColor: isActive ? COR.navy : '#fff', color: isActive ? '#fff' : '#334155', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer', transition: 'all 0.15s' }}>
+                  {cat}
+                </button>
+              );
+            })}
+          </nav>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
+            {filteredHome.length === 0 ? (
+              <p style={{ color: COR.cinza }}>Nenhuma notícia encontrada.</p>
+            ) : (
+              filteredHome.map((item, index) => (
+                <Fragment key={`item-${index}`}>
+                  <NewsCard item={item} />
+                </Fragment>
+              ))
+            )}
+          </div>
+        </section>
+
+        {/* 6. Faixa de confiança */}
+        <section className="hx-confia" aria-label="Nossos compromissos">
+          <div>
+            <i style={{ background: '#fef3c7' }}>🔍</i>
+            <div><h3>Ofertas vistas de perto</h3><p>Selecionamos as ofertas e acompanhamos o histórico de preço de cada produto.</p></div>
+          </div>
+          <div>
+            <i style={{ background: '#dbeafe' }}>🛡️</i>
+            <div><h3>Sem custo extra</h3><p>Você compra direto na loja e paga o mesmo valor, sem nenhum acréscimo.</p></div>
+          </div>
+          <div>
+            <i style={{ background: '#d1fae5' }}>📧</i>
+            <div><h3>Sua lista no e-mail</h3><p>Toque em + Lista nos produtos e receba os links prontos no seu e-mail.</p></div>
+          </div>
+        </section>
+
+        {adsRodape.length > 0 && (
+          <div style={{ marginTop: '32px' }}>
+            <AdBannerRotating ads={adsRodape} />
+          </div>
+        )}
+      </main>
 
       <FooterSite />
-    </main>
+    </div>
   );
 }
