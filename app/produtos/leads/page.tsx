@@ -22,14 +22,37 @@ function PainelLeads() {
   const [carregando, setCarregando] = useState(true);
   const [filtro, setFiltro] = useState('Todas');
   const [copiado, setCopiado] = useState(false);
+  const [apagarEmail, setApagarEmail] = useState('');
+  const [apagando, setApagando] = useState(false);
+  const [aviso, setAviso] = useState('');
 
-  useEffect(() => {
-    fetch('/api/leads')
+  function carregar() {
+    setCarregando(true);
+    fetch('/api/leads', { cache: 'no-store' })
       .then(r => (r.ok ? r.json() : []))
       .then(d => setLeads(Array.isArray(d) ? d : []))
       .catch(() => setLeads([]))
       .finally(() => setCarregando(false));
-  }, []);
+  }
+
+  useEffect(() => { carregar(); }, []);
+
+  // apaga todas as listas de um e-mail (ex.: os seus testes), em todas as seções
+  async function apagarDoEmail() {
+    const email = apagarEmail.trim().toLowerCase();
+    if (!email.includes('@')) { setAviso('Digite um e-mail válido.'); return; }
+    const qtd = leads.filter(l => l.email.toLowerCase() === email).length;
+    if (!qtd) { setAviso('Nenhuma lista com esse e-mail.'); return; }
+    if (!confirm(`Apagar ${qtd} lista(s) de ${email}? Não dá para desfazer.`)) return;
+    setApagando(true); setAviso('');
+    try {
+      const r = await fetch('/api/leads', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+      const d = await r.json();
+      if (d.ok) { setAviso(`✅ ${d.total} lista(s) apagada(s).`); setApagarEmail(''); carregar(); }
+      else setAviso(d.error || 'Não consegui apagar.');
+    } catch { setAviso('Não consegui apagar.'); }
+    setApagando(false);
+  }
 
   const origens = ['Todas', ...Array.from(new Set(leads.map(l => l.origem)))];
   const visiveis = filtro === 'Todas' ? leads : leads.filter(l => l.origem === filtro);
@@ -96,6 +119,20 @@ function PainelLeads() {
         </div>
       </div>
 
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '16px', padding: '12px 14px', backgroundColor: '#fef2f2', border: '1px solid #fecaca', borderRadius: '10px' }}>
+        <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#991b1b' }}>🗑 Apagar todas as listas do e-mail</span>
+        <input value={apagarEmail} onChange={e => { setApagarEmail(e.target.value); setAviso(''); }}
+          onKeyDown={e => e.key === 'Enter' && apagarDoEmail()}
+          placeholder="seu-email-de-teste@..." aria-label="E-mail para apagar"
+          style={{ flex: '1 1 220px', padding: '7px 10px', borderRadius: '8px', border: '1px solid #fca5a5', fontSize: '0.85rem' }} />
+        <button onClick={apagarDoEmail} disabled={apagando || !apagarEmail.trim()}
+          style={{ padding: '7px 14px', borderRadius: '8px', border: 'none', backgroundColor: '#dc2626', color: '#fff', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer', opacity: apagando || !apagarEmail.trim() ? 0.6 : 1 }}>
+          {apagando ? 'Apagando...' : 'Apagar'}
+        </button>
+        {aviso && <span style={{ fontSize: '0.8rem', color: '#7f1d1d', fontWeight: 600 }}>{aviso}</span>}
+        <span style={{ flexBasis: '100%', fontSize: '0.72rem', color: '#9ca3af' }}>Dica: clique num e-mail da tabela para trazê-lo para cá.</span>
+      </div>
+
       {carregando ? (
         <p style={{ color: '#6b7280' }}>Carregando...</p>
       ) : visiveis.length === 0 ? (
@@ -117,7 +154,8 @@ function PainelLeads() {
                   <td style={{ padding: '10px 14px', color: '#6b7280', whiteSpace: 'nowrap' }}>
                     {l.criadoEm ? new Date(l.criadoEm).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'}
                   </td>
-                  <td style={{ padding: '10px 14px', color: '#111827', fontWeight: 600 }}>{l.email}</td>
+                  <td onClick={() => { setApagarEmail(l.email); setAviso(''); }} title="Clique para apagar as listas deste e-mail"
+                    style={{ padding: '10px 14px', color: '#111827', fontWeight: 600, cursor: 'pointer' }}>{l.email}</td>
                   <td style={{ padding: '10px 14px' }}>
                     <span style={{ backgroundColor: CORES[l.origem] || '#5B3E96', color: '#fff', fontSize: '0.7rem', fontWeight: 700, padding: '2px 8px', borderRadius: '20px' }}>
                       {l.origem}

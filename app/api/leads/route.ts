@@ -46,3 +46,31 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json(todos);
 }
+
+// Apaga todas as listas de um e-mail (ex.: os seus testes), em todas as seções.
+// Corpo: { email }. Responde quantas listas saíram de cada seção.
+export async function DELETE(req: NextRequest) {
+  if (!isAdmin(req)) return NextResponse.json({ error: 'não autorizado' }, { status: 401 });
+  try {
+    const { email } = await req.json();
+    const alvo = String(email || '').trim().toLowerCase();
+    if (!alvo || !alvo.includes('@')) return NextResponse.json({ error: 'e-mail inválido' }, { status: 400 });
+
+    const apagados: Record<string, number> = {};
+    let total = 0;
+    for (const { chave, origem } of LISTAS) {
+      const dados = (await kv.get<any[]>(chave)) || [];
+      const ficam = dados.filter(l => String(l?.email || '').trim().toLowerCase() !== alvo);
+      const saiu = dados.length - ficam.length;
+      if (saiu > 0) {
+        await kv.set(chave, ficam);
+        apagados[origem] = saiu;
+        total += saiu;
+      }
+    }
+    return NextResponse.json({ ok: true, total, apagados });
+  } catch (e) {
+    console.error('[leads] erro ao apagar', e);
+    return NextResponse.json({ error: 'erro ao apagar' }, { status: 500 });
+  }
+}
