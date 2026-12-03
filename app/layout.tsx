@@ -54,44 +54,48 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
            <body>
-                <div
+        {/* Faixa do topo (todas as páginas) — azul-marinho e âmbar, no estilo novo do site */}
+        <div
           style={{
-            background: '#5B3E96',
-            color: '#FFFFFF',
-            padding: '8px 16px',
-            fontSize: '14px',
+            background: '#0F172A',
+            color: '#CBD5E1',
+            padding: '7px 16px',
+            fontSize: '13px',
             fontFamily: 'system-ui, -apple-system, sans-serif',
-            letterSpacing: '0.3px',
+            letterSpacing: '0.2px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '8px 16px',
+            gap: '8px 18px',
             flexWrap: 'wrap',
           }}
         >
-          <span>🔍 <strong>Com a Lupa</strong> · Tem coisa que só aparece quando você olha de perto.</span>
-          <form action="/busca" method="get" style={{ display: 'flex', gap: '4px', margin: 0 }}>
+          <span>🔍 <strong style={{ color: '#FFFFFF' }}>Com a <span style={{ color: '#FBBF24' }}>Lupa</span></strong> · Tem coisa que só aparece quando você olha de perto.</span>
+          <form action="/busca" method="get" style={{ display: 'flex', gap: '6px', margin: 0 }}>
             <input
               type="search"
               name="q"
               placeholder="Buscar ofertas..."
               aria-label="Buscar ofertas"
               style={{
-                padding: '5px 10px',
-                borderRadius: '6px',
-                border: 'none',
+                padding: '6px 14px',
+                borderRadius: '999px',
+                border: '1px solid #334155',
+                background: '#1E293B',
+                color: '#FFFFFF',
                 fontSize: '13px',
-                width: '180px',
+                width: '190px',
+                outline: 'none',
               }}
             />
             <button
               type="submit"
               style={{
-                background: '#FFFFFF',
-                color: '#5B3E96',
+                background: '#D97706',
+                color: '#FFFFFF',
                 border: 'none',
-                borderRadius: '6px',
-                padding: '5px 12px',
+                borderRadius: '999px',
+                padding: '6px 16px',
                 fontWeight: 700,
                 fontSize: '13px',
                 cursor: 'pointer',
