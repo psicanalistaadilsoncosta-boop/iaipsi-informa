@@ -26,14 +26,7 @@ const xml = (s: any) => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 const brl = (v: any) => 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const quando = (p: any) => new Date(p.atualizadoEm || p.pinedAt || p.importadoEm || 0).getTime() || 0;
-const tipoImagem = (u: string) => /\.png(\?|$)/i.test(u) ? 'image/png' : /\.webp(\?|$)/i.test(u) ? 'image/webp' : 'image/jpeg';
-
-// Pinterest: foto em https e grande o bastante (foto em http ou pequena pode ser recusada sem aviso)
-function imagemPin(u: string) {
-  let s = String(u || '').trim().replace(/^http:\/\//i, 'https://');
-  s = s.replace(/\/cdn-cgi\/image\/([^/]*?)\bh=\d+/i, (_m, pre) => `/cdn-cgi/image/${pre}h=1000`); // ex.: Wine
-  return s;
-}
+// (a foto do pin agora vem de app/pin/[id]: vertical, com preço; ela mesma cuida de https e tamanho)
 
 function servivel(p: any) {
   if (!p || p.cartaoLoja || !p.link) return false;
@@ -68,6 +61,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ vitrine
       'Oferta selecionada e vista de perto pelo Com a Lupa: confira o preço atualizado antes de comprar.',
     ].filter(Boolean).join(' ').slice(0, 500);
     const data = new Date(quando(p) || Date.now()).toUTCString();
+    // imagem vertical 1000x1500 com preço e marca (app/pin/[id]); se não der para desenhar, ela devolve a foto original
+    const imagemVertical = `${BASE}/pin/${encodeURIComponent(String(p.id))}`;
     return `
     <item>
       <title>${xml(titulo)}</title>
@@ -75,8 +70,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ vitrine
       <guid isPermaLink="true">${xml(link)}</guid>
       <pubDate>${data}</pubDate>
       <description>${xml(descricao)}</description>
-      <enclosure url="${xml(imagemPin(p.imagem))}" type="${tipoImagem(String(p.imagem))}" length="0"/>
-      <media:content url="${xml(imagemPin(p.imagem))}" medium="image"/>
+      <enclosure url="${xml(imagemVertical)}" type="image/png" length="0"/>
+      <media:content url="${xml(imagemVertical)}" medium="image"/>
     </item>`;
   }).join('');
 
