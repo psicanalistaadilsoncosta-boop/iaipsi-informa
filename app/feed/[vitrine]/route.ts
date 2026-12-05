@@ -11,14 +11,15 @@ export const dynamic = 'force-dynamic';
 const BASE = 'https://www.comlupa.com.br';
 const MAX_ITENS = 50;
 
-const FEEDS: Record<string, { titulo: string; pagina: string; ler: () => Promise<any[]> }> = {
-  'vista-se': { titulo: 'Vista-se', pagina: '/vista-se', ler: () => lerGaveta('vistaSe') },
-  'beleza': { titulo: 'Beleza', pagina: '/beleza', ler: () => lerGaveta('beleza') },
-  'ambiente': { titulo: 'Monte seu Ambiente', pagina: '/monte-seu-ambiente', ler: () => lerGaveta('ambiente') },
-  'momento': { titulo: 'Monte seu Momento', pagina: '/monte-seu-momento', ler: () => lerGaveta('momento') },
-  'mercado': { titulo: 'Mercado', pagina: '/mercado', ler: () => lerGaveta('mercado') },
-  'pra-voce': { titulo: 'Lupa pra você', pagina: '/pra-voce', ler: () => lerGaveta('praVoce') },
-  'oferta-do-dia': { titulo: 'Ofertas do Dia', pagina: '/oferta-do-dia', ler: () => lerDestino('oferta-do-dia') },
+// palavras: termos de busca do Pinterest que entram na descrição de cada pin (as mesmas ideias das pastas)
+const FEEDS: Record<string, { titulo: string; pagina: string; palavras: string; ler: () => Promise<any[]> }> = {
+  'vista-se': { titulo: 'Vista-se', pagina: '/vista-se', palavras: 'Moda em oferta: roupas, vestidos, calças, blusas e looks com desconto.', ler: () => lerGaveta('vistaSe') },
+  'beleza': { titulo: 'Beleza', pagina: '/beleza', palavras: 'Beleza em oferta: perfumes, maquiagem, skincare e cabelo com desconto. Ideia de presente.', ler: () => lerGaveta('beleza') },
+  'ambiente': { titulo: 'Monte seu Ambiente', pagina: '/monte-seu-ambiente', palavras: 'Casa e decoração em oferta: móveis, iluminação, cama, mesa e banho com desconto.', ler: () => lerGaveta('ambiente') },
+  'momento': { titulo: 'Monte seu Momento', pagina: '/monte-seu-momento', palavras: 'Ideia de presente para aniversário, Natal e datas especiais, com desconto.', ler: () => lerGaveta('momento') },
+  'mercado': { titulo: 'Mercado', pagina: '/mercado', palavras: 'Ofertas de mercado: alimentos, bebidas, café e itens do dia a dia com desconto.', ler: () => lerGaveta('mercado') },
+  'pra-voce': { titulo: 'Lupa pra você', pagina: '/pra-voce', palavras: 'Tecnologia, livros, esporte e bem-estar em oferta, com desconto.', ler: () => lerGaveta('praVoce') },
+  'oferta-do-dia': { titulo: 'Ofertas do Dia', pagina: '/oferta-do-dia', palavras: 'Oferta do dia: os melhores descontos de hoje, com preço conferido.', ler: () => lerDestino('oferta-do-dia') },
 };
 
 const xml = (s: any) => String(s ?? '')
@@ -54,15 +55,22 @@ export async function GET(_req: Request, { params }: { params: Promise<{ vitrine
     const de = Number(p.precoOriginal) > Number(p.preco) ? Number(p.precoOriginal) : 0;
     const desconto = de ? Math.round((1 - Number(p.preco) / de) * 100) : 0;
     const loja = p.lojaNome || p.loja || '';
+    const categoria = String(p.categoria || '').trim();
+    // título (até 100 caracteres no Pinterest): nome do produto + desconto, quando houver
+    const nome = String(p.nome || '').replace(/\s+/g, ' ').trim();
+    const selo = desconto >= 5 ? ` | ${desconto}% OFF` : '';
+    const titulo = (nome.length + selo.length > 100 ? nome.slice(0, 99 - selo.length).trim() + '…' : nome) + selo;
+    // descrição (até 500): preço e loja, categoria, termos de busca da vitrine e o convite
     const descricao = [
-      de ? `De ${brl(de)} por ${brl(p.preco)} (-${desconto}%)` : `Por ${brl(p.preco)}`,
-      loja ? `na ${loja}` : '',
-      '· Oferta lupada pelo Com a Lupa',
-    ].filter(Boolean).join(' ');
+      (de ? `${nome}: de ${brl(de)} por ${brl(p.preco)} (-${desconto}%)` : `${nome}: por ${brl(p.preco)}`) + (loja ? ` na ${loja}.` : '.'),
+      categoria ? `Categoria: ${categoria}.` : '',
+      feed.palavras,
+      'Oferta selecionada e vista de perto pelo Com a Lupa: confira o preço atualizado antes de comprar.',
+    ].filter(Boolean).join(' ').slice(0, 500);
     const data = new Date(quando(p) || Date.now()).toUTCString();
     return `
     <item>
-      <title>${xml(p.nome)}</title>
+      <title>${xml(titulo)}</title>
       <link>${xml(link)}</link>
       <guid isPermaLink="true">${xml(link)}</guid>
       <pubDate>${data}</pubDate>
