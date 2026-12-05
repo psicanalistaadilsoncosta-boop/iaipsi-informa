@@ -56,6 +56,7 @@ const GRUPOS: { titulo: string; cor: string; itens: Atalho[] }[] = [
       { href: 'https://console.neon.tech', nome: 'Neon', desc: 'Histórico de preços (SQL Editor)', externo: true },
       { href: 'https://console.cloud.google.com/billing', nome: 'Google Cloud', desc: 'Voz (Text-to-Speech): uso e custo', externo: true },
       { href: 'https://ads.tiktok.com', nome: 'TikTok Ads', desc: 'Anúncios dos vídeos da Lupa', externo: true },
+      { href: 'https://br.pinterest.com/comalupa/', nome: 'Pinterest', desc: 'Buscador visual e mural digital - Pins', externo: true },
     ],
   },
 ];
