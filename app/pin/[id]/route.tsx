@@ -22,9 +22,22 @@ function imagemOriginal(u: string) {
   return s;
 }
 
-function voltarParaOriginal(url: string) {
-  if (!url) return Response.redirect('https://www.comlupa.com.br/og-image.jpg', 302);
-  return Response.redirect(url, 302);
+// quando não dá para desenhar: entrega a própria foto da loja (o Pinterest não segue redirecionamento de imagem)
+async function voltarParaOriginal(url: string) {
+  if (!url) return new Response('sem imagem', { status: 404 });
+  try {
+    const r = await fetch(url, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36' },
+      signal: AbortSignal.timeout(8000),
+    });
+    const tipo = (r.headers.get('content-type') || '').split(';')[0].trim();
+    if (!r.ok || !tipo.startsWith('image/')) return new Response('sem imagem', { status: 404 });
+    return new Response(await r.arrayBuffer(), {
+      headers: { 'Content-Type': tipo, 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800' },
+    });
+  } catch {
+    return new Response('sem imagem', { status: 404 });
+  }
 }
 
 // baixa a foto e devolve como data URL; null se não der (formato não aceito, erro, demora)
