@@ -13,10 +13,10 @@ const MAX_ITENS = 50;
 
 // palavras: termos de busca do Pinterest que entram na descrição de cada pin (as mesmas ideias das pastas)
 const FEEDS: Record<string, { titulo: string; pagina: string; palavras: string; ler: () => Promise<any[]> }> = {
-  'vista-se': { titulo: 'Vista-se', pagina: '/vista-se', palavras: 'Moda em oferta: roupas, vestidos, calças, blusas e looks com desconto.', ler: () => lerGaveta('vistaSe') },
-  'beleza': { titulo: 'Beleza', pagina: '/beleza', palavras: 'Beleza em oferta: perfumes, maquiagem, skincare e cabelo com desconto. Ideia de presente.', ler: () => lerGaveta('beleza') },
-  'ambiente': { titulo: 'Monte seu Ambiente', pagina: '/monte-seu-ambiente', palavras: 'Casa e decoração em oferta: móveis, iluminação, cama, mesa e banho com desconto.', ler: () => lerGaveta('ambiente') },
-  'momento': { titulo: 'Monte seu Momento', pagina: '/monte-seu-momento', palavras: 'Ideia de presente para aniversário, Natal e datas especiais, com desconto.', ler: () => lerGaveta('momento') },
+  'vista-se': { titulo: 'Vista-se', pagina: '/vista-se', palavras: 'Moda em oferta: looks em roxo e vermelho, estampa xadrez, moda trilha urbana, pijamas, vestidos, calças e blusas com desconto.', ler: () => lerGaveta('vistaSe') },
+  'beleza': { titulo: 'Beleza', pagina: '/beleza', palavras: 'Beleza em oferta: maquiagem com brilho, unhas xadrez e com cristais, batons roxo e vermelho, perfumes e skincare. Ideia de presente.', ler: () => lerGaveta('beleza') },
+  'ambiente': { titulo: 'Monte seu Ambiente', pagina: '/monte-seu-ambiente', palavras: 'Casa e decoração em oferta: toalhas e roupa de cama estilo hotel, copos coloridos, luminárias, vitrola e estante para discos, móveis com desconto.', ler: () => lerGaveta('ambiente') },
+  'momento': { titulo: 'Monte seu Momento', pagina: '/monte-seu-momento', palavras: 'Ideia de presente: festa do pijama de adulto, noite de jogos de tabuleiro e quebra-cabeça, kits de crochê e pintura, drinks e forminhas de gelo. Para aniversário, Natal e datas especiais, com desconto.', ler: () => lerGaveta('momento') },
   'mercado': { titulo: 'Mercado', pagina: '/mercado', palavras: 'Ofertas de mercado: alimentos, bebidas, café e itens do dia a dia com desconto.', ler: () => lerGaveta('mercado') },
   'pra-voce': { titulo: 'Lupa pra você', pagina: '/pra-voce', palavras: 'Tecnologia, livros, esporte e bem-estar em oferta, com desconto.', ler: () => lerGaveta('praVoce') },
   'oferta-do-dia': { titulo: 'Ofertas do Dia', pagina: '/oferta-do-dia', palavras: 'Oferta do dia: os melhores descontos de hoje, com preço conferido.', ler: () => lerDestino('oferta-do-dia') },
