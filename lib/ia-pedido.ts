@@ -10,7 +10,7 @@ export const LIMITE_MES = 5;        // rascunhos por e-mail por mês
 export const TETO_DIA = 200;        // segurança: rascunhos no site inteiro por dia
 export const SESSAO_DIAS = 30;      // por quanto tempo o aparelho fica confirmado
 export const CODIGO_MIN = 10;       // validade do código, em minutos
-export const MODELO = 'claude-haiku-4-5-20251001';
+export const MODELO = 'claude-haiku-5-5';
 export const MAX_CAMPO = 250;       // caracteres por campo (obs, sent, nec, ped)
 export const MAX_RELATO = 300;      // o que a pessoa conta para a IA
 
@@ -130,7 +130,7 @@ Presentes na lista: ${dados.itens.slice(0, 8).join('; ') || '(nenhum)'}
       'x-api-key': process.env.ANTHROPIC_API_KEY || '',
       'anthropic-version': '2023-06-01',
     },
-    body: JSON.stringify({ model: MODELO, max_tokens: 700, system: SISTEMA, messages: [{ role: 'user', content: usuario }] }),
+    body: JSON.stringify({ model: MODELO, max_tokens: 1000, thinking: { type: 'disabled' }, system: SISTEMA, messages: [{ role: 'user', content: usuario }] }),
     signal: AbortSignal.timeout(30000),
   });
   if (!r.ok) throw new Error(`IA: HTTP ${r.status}`);

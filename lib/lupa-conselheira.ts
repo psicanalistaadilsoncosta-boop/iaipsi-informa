@@ -76,7 +76,7 @@ export async function candidatos(r: Respostas, max = 15): Promise<any[]> {
 }
 
 // ---------- IA: escolhe até 5 e escreve o porquê ----------
-export const MODELO_LUPA = 'claude-haiku-4-5-20251001';
+export const MODELO_LUPA = 'claude-haiku-5-5';
 
 const SISTEMA = `Você é a Lupa, uma conselheira de compras gentil e honesta do site Com a Lupa.
 A pessoa respondeu um questionário e você recebe uma lista de produtos candidatos (id, nome, preço, loja).
@@ -101,7 +101,7 @@ ${lista.map(p => `${p.id} | ${String(p.nome || '').slice(0, 120)} | R$ ${precoDe
   const resp = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY || '', 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: MODELO_LUPA, max_tokens: 600, system: SISTEMA, messages: [{ role: 'user', content: usuario }] }),
+    body: JSON.stringify({ model: MODELO_LUPA, max_tokens: 1000, thinking: { type: 'disabled' }, system: SISTEMA, messages: [{ role: 'user', content: usuario }] }),
     signal: AbortSignal.timeout(30000),
   });
   if (!resp.ok) throw new Error(`IA: HTTP ${resp.status}`);
